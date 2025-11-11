@@ -35,29 +35,60 @@ export async function fixResume(resumeId: string, userId: string) {
     const analysis = resume.analysis || {}
     const suggestions = resume.suggestions || {}
 
-    const prompt = `You are a professional resume writer. Create an optimized, ATS-friendly resume that addresses all the issues identified.
+    const prompt = `
+You are a professional resume writer. Improve the user's resume while preserving their original voice and content as much as possible.
 
-Current Issues to Fix:
+Use the following improvement notes:
 ${analysis.improvements?.join("\n")}
 
-Keywords to Include:
+Important Requirements:
+- Keep existing job titles, dates, accomplishments, and meaning whenever possible
+- Reword sentences only when clarity or professionalism needs improvement
+- Strengthen action verbs and sentence structure without changing experience
+- Add measurable impact (metrics) where logical and helpful
+- Maintain the user's tone so the resume still feels like theirs
+
+ATS Keyword Integration:
 ${suggestions.keywords?.join(", ")}
 
-Create a complete, professional resume with these sections:
-1. PROFESSIONAL SUMMARY (2-3 impactful sentences)
-2. CORE COMPETENCIES (bullet list of key skills)
-3. PROFESSIONAL EXPERIENCE (with strong action verbs and quantified achievements)
-4. EDUCATION
-5. TECHNICAL SKILLS
+Add a **Contact + Socials section** at the top formatted cleanly:
+- Name (pulled from resume if available)
+- Email (from resume if available)
+- Phone (if available)
+- LinkedIn (Create a professional LinkedIn URL placeholder: linkedin.com/in/firstname-lastname)
+- GitHub or Portfolio (if relevant based on job roles)
 
-Format Requirements:
-- Use strong action verbs (Led, Developed, Achieved, Spearheaded)
-- Include metrics and quantifiable results
-- Optimize for ATS with proper keywords
-- Professional, clean formatting
-- No personal pronouns
+Resume Format to Output:
 
-Return the complete resume text formatted professionally.`
+CONTACT INFORMATION
+Name
+Email · Phone · LinkedIn URL · GitHub/Portfolio URL
+
+PROFESSIONAL SUMMARY
+(2-3 impactful sentences based on their background; highlight strengths and value)
+
+CORE COMPETENCIES
+(Bullet list of skills using ATS keywords)
+
+PROFESSIONAL EXPERIENCE
+[Job Title] — [Company], [Location] | [Dates]
+• Improve bullets for clarity and impact while keeping original meaning
+• Strengthen verbs & add measurable achievements where possible
+
+EDUCATION
+(List degrees, school names, years or "Expected graduation" if still enrolled)
+
+TECHNICAL SKILLS
+(Group by category: Programming, Tools, Platforms, etc.)
+
+Formatting Rules:
+- No personal pronouns (I, me, my)
+- No overly fluffy wording
+- Clean, simple, professional formatting
+- Ensure sections are skimmable and ATS-friendly
+
+Return ONLY the completed rewritten resume (no explanation text).
+`
 
     const result = await generateText({
       model: "openai/gpt-4o-mini",
