@@ -1,5 +1,5 @@
 # Resumax
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+*Automatically synced with your VS STUDIO deployments*
 
 [![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/devycreatescreative-gmailcoms-projects/v0-untitled-chat-2)
