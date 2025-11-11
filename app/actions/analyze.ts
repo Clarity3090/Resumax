@@ -213,7 +213,7 @@ First, confirm you can see the resume by identifying:
 Then provide your analysis. Be HONEST - if this is a template or weak resume, score it 40-60. Strong resumes with metrics get 75-90.
 
 SCORING GUIDE:
-- 40-55: Template, generic, no real achievements or metrics
+- 20-55: Template, generic, no real achievements or metrics
 - 56-70: Basic resume, some experience but lacks specifics
 - 71-85: Good resume with some quantified achievements  
 - 86-95: Excellent resume, multiple quantified achievements and strong keywords
