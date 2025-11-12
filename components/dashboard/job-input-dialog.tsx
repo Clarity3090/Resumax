@@ -7,9 +7,7 @@ import { Label } from "@/components/ui/label"
 import { Slider } from "@/components/ui/slider"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Briefcase, Search, Sparkles } from "lucide-react"
-import { JOB_CATEGORIES, JOB_PRESETS, type JobPreset } from "@/lib/job-presets"
-import { ScrollArea } from "@/components/ui/scroll-area"
-import { Badge } from "@/components/ui/badge"
+import { JOB_PRESETS, type JobPreset } from "@/lib/job-presets"
 
 interface JobInputDialogProps {
   open: boolean
@@ -20,35 +18,32 @@ interface JobInputDialogProps {
 export function JobInputDialog({ open, onSubmit, onCancel }: JobInputDialogProps) {
   const [jobTitle, setJobTitle] = useState("")
   const [yearsExperience, setYearsExperience] = useState([0])
-  const [searchQuery, setSearchQuery] = useState("")
-  const [selectedCategory, setSelectedCategory] = useState<string>("All")
+  const [showSuggestions, setShowSuggestions] = useState(false)
   const [step, setStep] = useState<"job" | "experience">("job")
 
   const filteredPresets = useMemo(() => {
-    let filtered = JOB_PRESETS
+    if (!jobTitle.trim()) return []
 
-    if (selectedCategory !== "All") {
-      filtered = filtered.filter((preset) => preset.category === selectedCategory)
-    }
+    return JOB_PRESETS.filter(
+      (preset) =>
+        preset.title.toLowerCase().includes(jobTitle.toLowerCase()) ||
+        preset.keywords.some((keyword) => keyword.toLowerCase().includes(jobTitle.toLowerCase())),
+    ).slice(0, 8) // Show max 8 suggestions
+  }, [jobTitle])
 
-    if (searchQuery) {
-      filtered = filtered.filter(
-        (preset) =>
-          preset.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          preset.keywords.some((keyword) => keyword.toLowerCase().includes(searchQuery.toLowerCase())),
-      )
-    }
-
-    return filtered
-  }, [searchQuery, selectedCategory])
+  const handleInputChange = (value: string) => {
+    setJobTitle(value)
+    setShowSuggestions(value.length > 0)
+  }
 
   const handlePresetClick = (preset: JobPreset) => {
     setJobTitle(preset.title)
-    setSearchQuery("")
+    setShowSuggestions(false)
   }
 
   const handleContinue = () => {
     if (jobTitle.trim()) {
+      setShowSuggestions(false)
       setStep("experience")
     }
   }
@@ -65,7 +60,7 @@ export function JobInputDialog({ open, onSubmit, onCancel }: JobInputDialogProps
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onCancel()}>
-      <DialogContent className="sm:max-w-[700px] max-h-[90vh]">
+      <DialogContent className="sm:max-w-[500px]">
         <DialogHeader className="pb-4">
           <DialogTitle className="text-2xl font-bold flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-primary" />
@@ -73,92 +68,54 @@ export function JobInputDialog({ open, onSubmit, onCancel }: JobInputDialogProps
           </DialogTitle>
           <DialogDescription>
             {step === "job"
-              ? "Select or type your target job title to get personalized analysis"
+              ? "Enter your target job title for personalized analysis"
               : "Tell us your experience level for accurate scoring"}
           </DialogDescription>
         </DialogHeader>
 
         {step === "job" ? (
           <div className="space-y-4">
-            {/* Job Title Input */}
-            <div className="space-y-2">
+            <div className="space-y-2 relative">
               <Label htmlFor="job-title" className="flex items-center gap-2 text-base font-semibold">
                 <Briefcase className="h-4 w-4 text-primary" />
                 Job Title
               </Label>
-              <Input
-                id="job-title"
-                placeholder="e.g., Software Engineer, Product Manager..."
-                value={jobTitle}
-                onChange={(e) => setJobTitle(e.target.value)}
-                className="h-12 text-base"
-                autoFocus
-              />
-            </div>
-
-            {/* Search Bar */}
-            <div className="space-y-2">
-              <Label className="text-sm font-semibold">Or choose from popular roles</Label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                 <Input
-                  placeholder="Search jobs..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9"
+                  id="job-title"
+                  placeholder="Type to search... (e.g., Software Engineer)"
+                  value={jobTitle}
+                  onChange={(e) => handleInputChange(e.target.value)}
+                  onFocus={() => setShowSuggestions(jobTitle.length > 0)}
+                  className="h-14 text-base pl-11 pr-4"
+                  autoFocus
                 />
               </div>
-            </div>
 
-            {/* Category Filter */}
-            <ScrollArea className="w-full">
-              <div className="flex gap-2 pb-2">
-                <Badge
-                  variant={selectedCategory === "All" ? "default" : "outline"}
-                  className="cursor-pointer shrink-0 hover:bg-primary/80"
-                  onClick={() => setSelectedCategory("All")}
-                >
-                  All
-                </Badge>
-                {JOB_CATEGORIES.map((category) => (
-                  <Badge
-                    key={category}
-                    variant={selectedCategory === category ? "default" : "outline"}
-                    className="cursor-pointer shrink-0 hover:bg-primary/80"
-                    onClick={() => setSelectedCategory(category)}
-                  >
-                    {category}
-                  </Badge>
-                ))}
-              </div>
-            </ScrollArea>
-
-            {/* Job Presets Grid */}
-            <ScrollArea className="h-[300px] rounded-lg border bg-secondary/30">
-              <div className="p-4">
-                {filteredPresets.length === 0 ? (
-                  <div className="text-center py-12 text-muted-foreground text-sm">
-                    No jobs found. Try a different search or category.
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-3 gap-2">
+              {showSuggestions && filteredPresets.length > 0 && (
+                <div className="absolute z-50 w-full mt-1 bg-popover border rounded-lg shadow-lg overflow-hidden">
+                  <div className="max-h-[300px] overflow-y-auto">
                     {filteredPresets.map((preset) => (
                       <button
                         key={preset.id}
                         onClick={() => handlePresetClick(preset)}
-                        className={`text-left px-3 py-3 rounded-md transition-all border ${
-                          jobTitle === preset.title
-                            ? "bg-primary text-primary-foreground border-primary"
-                            : "bg-card hover:bg-accent border-transparent hover:border-border"
-                        }`}
+                        className="w-full text-left px-4 py-3 hover:bg-accent transition-colors border-b border-border last:border-0"
                       >
-                        <div className="font-medium text-sm leading-tight">{preset.title}</div>
+                        <div className="font-medium">{preset.title}</div>
+                        <div className="text-xs text-muted-foreground mt-0.5">{preset.category}</div>
                       </button>
                     ))}
                   </div>
-                )}
-              </div>
-            </ScrollArea>
+                </div>
+              )}
+
+              {showSuggestions && filteredPresets.length === 0 && jobTitle.trim() && (
+                <div className="absolute z-50 w-full mt-1 bg-popover border rounded-lg shadow-lg p-4 text-center text-sm text-muted-foreground">
+                  No matching jobs found. You can still use "{jobTitle}"
+                </div>
+              )}
+            </div>
 
             <div className="flex gap-3 pt-4">
               <Button variant="outline" onClick={onCancel} className="flex-1 bg-transparent">
@@ -171,11 +128,10 @@ export function JobInputDialog({ open, onSubmit, onCancel }: JobInputDialogProps
           </div>
         ) : (
           <div className="space-y-6">
-            {/* Years of Experience */}
             <div className="space-y-4 py-4">
               <div className="flex items-center justify-center">
                 <div className="text-center">
-                  <div className="text-6xl font-bold text-primary mb-2">{yearsExperience[0]}</div>
+                  <div className="text-7xl font-bold text-primary mb-2">{yearsExperience[0]}</div>
                   <div className="text-lg font-medium text-muted-foreground">
                     {yearsExperience[0] === 0
                       ? "Entry Level / Student"
