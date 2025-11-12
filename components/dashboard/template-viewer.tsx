@@ -96,7 +96,7 @@ export function TemplateViewer({ jobTitle, userTier, templates }: TemplateViewer
 
       {/* Template Detail Dialog */}
       <Dialog open={!!selectedTemplate} onOpenChange={() => setSelectedTemplate(null)}>
-        <DialogContent className="max-w-4xl max-h-[85vh] flex flex-col p-0">
+        <DialogContent className="max-w-4xl max-h-[90vh] flex flex-col p-0">
           {selectedTemplate && (
             <>
               <DialogHeader className="p-6 pb-4 border-b shrink-0">
@@ -112,33 +112,37 @@ export function TemplateViewer({ jobTitle, userTier, templates }: TemplateViewer
                 </div>
               </DialogHeader>
 
-              <ScrollArea className="flex-1 px-6">
-                <div className="space-y-6 py-6">
-                  {selectedTemplate.sections.map((section, index) => (
-                    <div key={index} className="space-y-3">
-                      <h3 className="text-lg font-bold text-foreground border-b border-border pb-2">{section.title}</h3>
+              <div className="flex-1 overflow-hidden">
+                <ScrollArea className="h-full px-6">
+                  <div className="space-y-6 py-6">
+                    {selectedTemplate.sections.map((section, index) => (
+                      <div key={index} className="space-y-3">
+                        <h3 className="text-lg font-bold text-foreground border-b border-border pb-2">
+                          {section.title}
+                        </h3>
 
-                      <div className="rounded-lg bg-secondary/50 p-4">
-                        <pre className="text-sm font-mono whitespace-pre-wrap text-foreground break-words">
-                          {section.content}
-                        </pre>
-                      </div>
+                        <div className="rounded-lg bg-secondary/50 p-4">
+                          <pre className="text-sm font-mono whitespace-pre-wrap text-foreground break-words overflow-wrap-anywhere">
+                            {section.content}
+                          </pre>
+                        </div>
 
-                      <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
-                        <h4 className="text-sm font-semibold mb-2 text-foreground">Tips:</h4>
-                        <ul className="space-y-1.5">
-                          {section.tips.map((tip, tipIndex) => (
-                            <li key={tipIndex} className="text-sm text-muted-foreground flex items-start gap-2">
-                              <span className="text-primary mt-1 shrink-0">•</span>
-                              <span className="break-words">{tip}</span>
-                            </li>
-                          ))}
-                        </ul>
+                        <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
+                          <h4 className="text-sm font-semibold mb-2 text-foreground">Tips:</h4>
+                          <ul className="space-y-1.5">
+                            {section.tips.map((tip, tipIndex) => (
+                              <li key={tipIndex} className="text-sm text-muted-foreground flex items-start gap-2">
+                                <span className="text-primary mt-1 shrink-0">•</span>
+                                <span className="break-words overflow-wrap-anywhere">{tip}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              </ScrollArea>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </div>
 
               <div className="flex gap-3 p-6 border-t shrink-0">
                 <Button variant="outline" onClick={() => handleCopyTemplate(selectedTemplate)} className="flex-1">

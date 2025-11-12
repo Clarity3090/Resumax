@@ -2,6 +2,9 @@
 
 import { createClient } from "@/lib/supabase/server"
 import { generateText } from "ai"
+import { PDFParser } from "pdf2json"
+import { Buffer } from "buffer"
+import { TextDecoder } from "util"
 
 export async function fixResume(resumeId: string, userId: string) {
   try {
@@ -35,56 +38,121 @@ export async function fixResume(resumeId: string, userId: string) {
     const analysis = resume.analysis || {}
     const suggestions = resume.suggestions || {}
     const jobTitle = resume.target_job_title || "the target role"
+    const yearsExp = resume.years_experience || 0
 
-    const prompt = `You are a professional resume editor. Your job is to PRESERVE the user's existing resume content while making strategic improvements.
+    let resumeText = ""
+    try {
+      const response = await fetch(resume.file_url)
+      const arrayBuffer = await response.arrayBuffer()
 
-IMPORTANT: You must keep all existing:
-- Job titles, company names, and dates
-- Core responsibilities and accomplishments  
-- Education details
-- Contact information
-- The user's authentic voice and tone
+      // Try to extract text using pdf2json
+      const pdfParser = new PDFParser()
 
-TARGET JOB: ${jobTitle}
+      resumeText = await new Promise((resolve, reject) => {
+        let text = ""
 
-ORIGINAL RESUME TEXT:
+        pdfParser.on("pdfParser_dataError", () => {
+          // Fallback to basic text extraction
+          const decoder = new TextDecoder("utf-8")
+          resolve(
+            decoder
+              .decode(arrayBuffer)
+              .replace(/[\x00-\x1F\x7F-\x9F]/g, " ")
+              .trim(),
+          )
+        })
+
+        pdfParser.on("pdfParser_dataReady", (pdfData: any) => {
+          if (pdfData?.Pages) {
+            pdfData.Pages.forEach((page: any) => {
+              if (page.Texts) {
+                page.Texts.forEach((textItem: any) => {
+                  if (textItem.R) {
+                    textItem.R.forEach((r: any) => {
+                      if (r.T) {
+                        text += decodeURIComponent(r.T) + " "
+                      }
+                    })
+                  }
+                })
+                text += "\n"
+              }
+            })
+          }
+          resolve(text.replace(/\s+/g, " ").trim())
+        })
+
+        pdfParser.parseBuffer(Buffer.from(arrayBuffer))
+      })
+    } catch (fetchError) {
+      console.error("[RM] Failed to fetch resume content:", fetchError)
+      resumeText = "Resume content not available"
+    }
+
+    const prompt = `You are a professional resume writer. Format this resume properly for the role: ${jobTitle} (${yearsExp} years experience).
+
+CURRENT RESUME TEXT:
 ---
-${resume.file_url ? "User's actual resume content here" : "Resume content"}
+${resumeText.slice(0, 8000)}
 ---
 
-ANALYSIS & SUGGESTIONS:
-${JSON.stringify(analysis.improvements || [], null, 2)}
+ANALYSIS FEEDBACK:
+Improvements needed: ${JSON.stringify(analysis.improvements || [])}
+Missing keywords: ${(suggestions.keywords || []).slice(0, 15).join(", ")}
 
-MISSING KEYWORDS TO ADD NATURALLY:
-${suggestions.keywords?.slice(0, 10).join(", ")}
+INSTRUCTIONS:
+1. Keep ALL existing information (names, companies, dates, accomplishments)
+2. Format as a clean, professional, ATS-friendly resume
+3. Add missing sections if needed (Professional Summary, Skills)
+4. Enhance weak bullet points with metrics and stronger action verbs
+5. Naturally incorporate keywords for ${jobTitle}
 
-ENHANCEMENT INSTRUCTIONS:
-1. Keep ALL existing content - do not remove jobs, education, or accomplishments
-2. ONLY improve weak areas:
-   - Add metrics where they're missing (e.g., "Managed team" → "Managed team of 8")
-   - Strengthen weak action verbs ("Responsible for" → "Led", "Drove", "Achieved")
-   - Add keywords naturally where relevant for ${jobTitle}
-   - Improve bullet formatting and consistency
-3. Add a brief Professional Summary at the top IF one doesn't exist (2-3 sentences highlighting fit for ${jobTitle})
-4. Ensure contact info includes: Name, Email, Phone, LinkedIn (use placeholder if missing: linkedin.com/in/firstname-lastname)
+OUTPUT FORMAT (exactly like this):
 
-OUTPUT FORMAT:
-Return the enhanced resume in clean, ATS-friendly format:
-- Use clear section headers (CONTACT, SUMMARY, EXPERIENCE, EDUCATION, SKILLS)
-- Keep original job titles and dates
-- Enhance bullets by adding metrics and stronger verbs
-- NO overly creative formatting that breaks ATS
-- NO personal pronouns (I, me, my)
+[FULL NAME]
+Email: email@example.com | Phone: (555) 123-4567 | LinkedIn: linkedin.com/in/name | Location: City, State
 
-Return ONLY the improved resume text (no explanations or commentary).`
+PROFESSIONAL SUMMARY
+[2-3 sentences highlighting ${yearsExp}+ years of experience and key qualifications for ${jobTitle}]
+
+CORE SKILLS
+[Skill 1] • [Skill 2] • [Skill 3] • [Skill 4] • [Skill 5] • [Skill 6] • [Skill 7] • [Skill 8]
+
+PROFESSIONAL EXPERIENCE
+
+[Job Title] | [Company Name] | [City, State] | [Month Year] - [Month Year]
+• [Strong action verb] [specific accomplishment with metric] that resulted in [outcome]
+• [Achievement with numbers - percentage, dollar amount, time saved, etc.]
+• [Responsibility using power words like Led, Drove, Achieved, Implemented]
+• [Another quantified accomplishment relevant to ${jobTitle}]
+
+[Previous Job Title] | [Company Name] | [City, State] | [Month Year] - [Month Year]
+• [Accomplishment with metrics]
+• [Technical skill or tool used with result]
+• [Leadership or initiative with measurable impact]
+
+EDUCATION
+
+[Degree] in [Major] | [University Name] | [City, State] | [Graduation Year]
+• GPA: [X.XX] (if 3.5+) • Relevant Coursework: [Course 1], [Course 2], [Course 3]
+• Honors/Awards: [If applicable]
+
+PROJECTS (if applicable)
+[Project Name] | [Technologies Used]
+• [What you built and the impact/result]
+
+CERTIFICATIONS (if applicable)
+• [Certification Name] - [Issuing Organization] ([Year])
+
+Return ONLY the formatted resume text. NO explanations, NO markdown code blocks, just the clean resume.`
 
     const result = await generateText({
       model: "openai/gpt-4o-mini",
       prompt,
-      temperature: 0.4,
+      temperature: 0.3,
     })
 
-    const fixedContent = result.text
+    const fixedContent = result.text.trim()
 
     const { error: updateError } = await supabase
       .from("resumes")

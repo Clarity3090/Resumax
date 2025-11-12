@@ -11,7 +11,7 @@ export default function PrivacyPage() {
         <div className="space-y-8 animate-fadeInUp">
           <div>
             <h1 className="text-4xl font-bold text-foreground mb-2">Privacy Policy</h1>
-            <p className="text-muted-foreground">Last updated: November 2025</p>
+            <p className="text-muted-foreground">Last updated: January 2025</p>
           </div>
 
           <section className="space-y-4">
@@ -71,8 +71,8 @@ export default function PrivacyPage() {
             <h2 className="text-2xl font-semibold text-foreground">5. Contact Us</h2>
             <p className="text-muted-foreground leading-relaxed">
               If you have any questions about this Privacy Policy, please contact us at{" "}
-              <a href="mailto:privacy@resumax.com" className="text-primary hover:underline">
-                privacy@resumax.com
+              <a href="mailto:legal@resumax.com" className="text-primary hover:underline">
+                legal@resumax.com
               </a>
             </p>
           </section>

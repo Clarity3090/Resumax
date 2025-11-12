@@ -60,10 +60,10 @@ export default function ContactPage() {
                 <div>
                   <h3 className="font-semibold text-foreground">Email</h3>
                   <a
-                    href="mailto:support@resumax.com"
+                    href="mailto:legal@resumax.com"
                     className="text-muted-foreground hover:text-primary transition-colors"
                   >
-                    support@resumax.com
+                    legal@resumax.com
                   </a>
                 </div>
               </div>
