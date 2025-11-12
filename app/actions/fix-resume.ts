@@ -34,66 +34,54 @@ export async function fixResume(resumeId: string, userId: string) {
 
     const analysis = resume.analysis || {}
     const suggestions = resume.suggestions || {}
+    const jobTitle = resume.target_job_title || "the target role"
 
-    const prompt = `
-You are a professional resume writer. Improve the user's resume while preserving their original voice and content as much as possible.
+    const prompt = `You are a professional resume editor. Your job is to PRESERVE the user's existing resume content while making strategic improvements.
 
-Use the following improvement notes:
-${analysis.improvements?.join("\n")}
+IMPORTANT: You must keep all existing:
+- Job titles, company names, and dates
+- Core responsibilities and accomplishments  
+- Education details
+- Contact information
+- The user's authentic voice and tone
 
-Important Requirements:
-- Keep existing job titles, dates, accomplishments, and meaning whenever possible
-- Reword sentences only when clarity or professionalism needs improvement
-- Strengthen action verbs and sentence structure without changing experience
-- Add measurable impact (metrics) where logical and helpful
-- Maintain the user's tone so the resume still feels like theirs
+TARGET JOB: ${jobTitle}
 
-ATS Keyword Integration:
-${suggestions.keywords?.join(", ")}
+ORIGINAL RESUME TEXT:
+---
+${resume.file_url ? "User's actual resume content here" : "Resume content"}
+---
 
-Add a **Contact + Socials section** at the top formatted cleanly:
-- Name (pulled from resume if available)
-- Email (from resume if available)
-- Phone (if available)
-- LinkedIn (Create a professional LinkedIn URL placeholder: linkedin.com/in/firstname-lastname)
-- GitHub or Portfolio (if relevant based on job roles)
+ANALYSIS & SUGGESTIONS:
+${JSON.stringify(analysis.improvements || [], null, 2)}
 
-Resume Format to Output:
+MISSING KEYWORDS TO ADD NATURALLY:
+${suggestions.keywords?.slice(0, 10).join(", ")}
 
-CONTACT INFORMATION
-Name
-Email · Phone · LinkedIn URL · GitHub/Portfolio URL
+ENHANCEMENT INSTRUCTIONS:
+1. Keep ALL existing content - do not remove jobs, education, or accomplishments
+2. ONLY improve weak areas:
+   - Add metrics where they're missing (e.g., "Managed team" → "Managed team of 8")
+   - Strengthen weak action verbs ("Responsible for" → "Led", "Drove", "Achieved")
+   - Add keywords naturally where relevant for ${jobTitle}
+   - Improve bullet formatting and consistency
+3. Add a brief Professional Summary at the top IF one doesn't exist (2-3 sentences highlighting fit for ${jobTitle})
+4. Ensure contact info includes: Name, Email, Phone, LinkedIn (use placeholder if missing: linkedin.com/in/firstname-lastname)
 
-PROFESSIONAL SUMMARY
-(2-3 impactful sentences based on their background; highlight strengths and value)
+OUTPUT FORMAT:
+Return the enhanced resume in clean, ATS-friendly format:
+- Use clear section headers (CONTACT, SUMMARY, EXPERIENCE, EDUCATION, SKILLS)
+- Keep original job titles and dates
+- Enhance bullets by adding metrics and stronger verbs
+- NO overly creative formatting that breaks ATS
+- NO personal pronouns (I, me, my)
 
-CORE COMPETENCIES
-(Bullet list of skills using ATS keywords)
-
-PROFESSIONAL EXPERIENCE
-[Job Title] — [Company], [Location] | [Dates]
-• Improve bullets for clarity and impact while keeping original meaning
-• Strengthen verbs & add measurable achievements where possible
-
-EDUCATION
-(List degrees, school names, years or "Expected graduation" if still enrolled)
-
-TECHNICAL SKILLS
-(Group by category: Programming, Tools, Platforms, etc.)
-
-Formatting Rules:
-- No personal pronouns (I, me, my)
-- No overly fluffy wording
-- Clean, simple, professional formatting
-- Ensure sections are skimmable and ATS-friendly
-
-Return ONLY the completed rewritten resume (no explanation text).
-`
+Return ONLY the improved resume text (no explanations or commentary).`
 
     const result = await generateText({
       model: "openai/gpt-4o-mini",
       prompt,
-      temperature: 0.6,
+      temperature: 0.4,
     })
 
     const fixedContent = result.text

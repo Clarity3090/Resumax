@@ -102,14 +102,12 @@ export async function analyzeResume(formData: FormData) {
     console.log("[RM] analyzeResume: Starting")
     const file = formData.get("file") as File
     const userId = formData.get("userId") as string
+    const jobTitle = formData.get("jobTitle") as string
+    const yearsExperience = Number.parseInt(formData.get("yearsExperience") as string)
 
-    console.log("[RM] analyzeResume: File and userId received", {
-      fileName: file?.name,
-      fileSize: file?.size,
-      userId,
-    })
+    console.log("[RM] analyzeResume: Job details", { jobTitle, yearsExperience })
 
-    if (!file || !userId) {
+    if (!file || !userId || !jobTitle || isNaN(yearsExperience)) {
       console.error("[RM] analyzeResume: Missing required fields")
       return { success: false, error: "Missing required fields" }
     }
@@ -198,64 +196,81 @@ export async function analyzeResume(formData: FormData) {
 
     let prompt = ""
     if (tier === "premium") {
-      prompt = `You are an expert resume reviewer. You MUST analyze the ACTUAL resume text provided below.
-
-RESUME TEXT TO ANALYZE:
----START---
-${text.slice(0, 10000)}
----END---
-
-First, confirm you can see the resume by identifying:
-- The person's name or "First Name Last Name" if it's a template
-- At least one company or position mentioned
-- Education listed
-
-Then provide your analysis. Be HONEST - if this is a template or weak resume, score it 40-60. Strong resumes with metrics get 75-90.
-
-SCORING GUIDE:
-- 20-55: Template, generic, no real achievements or metrics
-- 56-70: Basic resume, some experience but lacks specifics
-- 71-85: Good resume with some quantified achievements  
-- 86-95: Excellent resume, multiple quantified achievements and strong keywords
-
-Return ONLY valid JSON:
-{"ats_score":NUMBER,"strengths":["Quote actual text from resume showing strength","etc (6 items)"],"improvements":["Reference specific section/bullet and say exactly how to improve it","etc (6 items)"],"keywords":["missing keyword1","etc (18 items)"],"templates":["Modern Professional","etc (3 items)"],"cover_letter_tips":["Based on their actual role","etc (5 items)"],"linkedin_tips":["Based on their experience","etc (5 items)"]}`
-    } else if (tier === "pro") {
-      prompt = `You are an expert resume reviewer. Analyze this ACTUAL resume:
+      prompt = `You are an expert resume reviewer. Analyze this resume for the job: "${jobTitle}" with ${yearsExperience} years experience expected.
 
 RESUME TEXT:
+---
+${text.slice(0, 10000)}
+---
+
+Provide 4 separate scores (0-100):
+1. ATS_SCORE: How well formatted for Applicant Tracking Systems (keywords, formatting, sections)
+2. CONTENT_SCORE: Quality of writing, use of metrics, action verbs, clarity
+3. JOB_MATCH_SCORE: How well this resume matches "${jobTitle}" (skills, experience level, relevant keywords)
+4. EDUCATION_SCORE: Education relevance and presentation for this role
+
+Return ONLY valid JSON:
+{
+  "ats_score": NUMBER,
+  "content_score": NUMBER,
+  "job_match_score": NUMBER,
+  "education_score": NUMBER,
+  "overall_score": NUMBER (average of all 4),
+  "strengths": ["Specific strength with quote from resume", "etc (6 items)"],
+  "improvements": ["Specific improvement for ${jobTitle} role", "etc (6 items)"],
+  "keywords": ["Missing keyword for ${jobTitle}", "etc (18 items)"],
+  "templates": ["Template name", "etc (3)"],
+  "cover_letter_tips": ["Tip for ${jobTitle}", "etc (5)"],
+  "linkedin_tips": ["LinkedIn tip for ${jobTitle}", "etc (5)"],
+  "job_match_analysis": "2-3 sentence explanation of how well this resume matches ${jobTitle} with ${yearsExperience} years experience"
+}`
+    } else if (tier === "pro") {
+      prompt = `Analyze this resume for "${jobTitle}" (${yearsExperience} years expected):
+
+RESUME:
 ---
 ${text.slice(0, 8000)}
 ---
 
-Be HONEST with scoring:
-- 40-55: Template/generic (like "First Name Last Name" or "Describe your tasks")
-- 56-70: Basic resume, minimal specifics
-- 71-85: Good with some achievements
-- 86-95: Excellent with multiple quantified results
+Provide 4 scores (0-100):
+1. ATS_SCORE: ATS compatibility
+2. CONTENT_SCORE: Writing quality & metrics
+3. JOB_MATCH_SCORE: Match to "${jobTitle}"
+4. EDUCATION_SCORE: Education relevance
 
-MUST quote actual text from the resume in your feedback.
-
-Return ONLY valid JSON:
-{"ats_score":NUMBER,"strengths":["Quote actual text showing what's good","etc (5 items)"],"improvements":["Point to specific bullet/section and say how to fix","etc (5 items)"],"keywords":["missing keyword1","etc (15 items)"],"industry_tips":["Relevant to their actual field","etc (5 items)"]}`
+Return ONLY JSON:
+{
+  "ats_score": NUMBER,
+  "content_score": NUMBER,
+  "job_match_score": NUMBER,
+  "education_score": NUMBER,
+  "overall_score": NUMBER (average),
+  "strengths": ["Quote from resume", "etc (5)"],
+  "improvements": ["Specific to ${jobTitle}", "etc (5)"],
+  "keywords": ["keyword", "etc (15)"],
+  "industry_tips": ["Tip for this role", "etc (5)"],
+  "job_match_analysis": "Brief explanation of job match"
+}`
     } else {
-      prompt = `Analyze this actual resume text:
+      prompt = `Analyze for "${jobTitle}" (${yearsExperience} yrs):
 
 RESUME:
 ---
 ${text.slice(0, 6000)}
 ---
 
-HONEST scoring needed:
-- 40-55: Template or placeholder text (e.g., "This is where you write...")
-- 56-70: Real but basic resume
-- 71-85: Good resume with achievements
-- 86-95: Excellent with metrics
-
-Quote actual phrases from the resume in your feedback.
-
-Return ONLY valid JSON:
-{"ats_score":NUMBER,"strengths":["Actual good thing from this resume","etc (4 items)"],"improvements":["Specific thing to fix with example","etc (4 items)"],"keywords":["keyword1","etc (10 items)"]}`
+Provide 4 scores (0-100) and brief feedback:
+{
+  "ats_score": NUMBER,
+  "content_score": NUMBER,
+  "job_match_score": NUMBER,
+  "education_score": NUMBER,
+  "overall_score": NUMBER,
+  "strengths": ["strength", "etc (4)"],
+  "improvements": ["improvement", "etc (4)"],
+  "keywords": ["keyword", "etc (10)"],
+  "job_match_analysis": "How well resume matches ${jobTitle}"
+}`
     }
 
     console.log("[RM] analyzeResume: Calling AI with tier:", tier)
@@ -286,6 +301,10 @@ Return ONLY valid JSON:
       console.error("[RM] analyzeResume: Failed to parse AI response", parseError)
       analysis = {
         ats_score: 65,
+        content_score: 65,
+        job_match_score: 65,
+        education_score: 65,
+        overall_score: 65,
         strengths: [
           "Resume contains relevant work experience",
           "Clear contact information provided",
@@ -308,12 +327,15 @@ Return ONLY valid JSON:
           "process improvement",
           "stakeholder management",
         ],
+        job_match_analysis: "Resume does not match the job title and years of experience criteria.",
       }
     }
 
     const analysisData = {
       ...analysis,
       tier: tier,
+      target_job: jobTitle,
+      years_experience: yearsExperience,
     }
 
     console.log("[RM] analyzeResume: Saving to database")
@@ -323,7 +345,21 @@ Return ONLY valid JSON:
         user_id: userId,
         file_name: file.name,
         file_url: fileUrl,
-        ats_score: analysis.ats_score,
+        target_job_title: jobTitle,
+        years_experience: yearsExperience,
+        ats_score: analysis.ats_score || 0,
+        content_score: analysis.content_score || 0,
+        job_match_score: analysis.job_match_score || 0,
+        education_score: analysis.education_score || 0,
+        overall_score:
+          analysis.overall_score ||
+          Math.round(
+            ((analysis.ats_score || 0) +
+              (analysis.content_score || 0) +
+              (analysis.job_match_score || 0) +
+              (analysis.education_score || 0)) /
+              4,
+          ),
         analysis: analysisData,
         suggestions: {
           keywords: analysis.keywords || [],
@@ -331,6 +367,7 @@ Return ONLY valid JSON:
           templates: analysis.templates || [],
           cover_letter_tips: analysis.cover_letter_tips || [],
           linkedin_tips: analysis.linkedin_tips || [],
+          job_match_analysis: analysis.job_match_analysis || "",
         },
       })
       .select()

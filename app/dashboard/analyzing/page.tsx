@@ -16,10 +16,12 @@ export default function AnalyzingPage() {
         const fileName = sessionStorage.getItem("resume-file-name")
         const fileData = sessionStorage.getItem("resume-file-data")
         const userId = sessionStorage.getItem("resume-user-id")
+        const jobTitle = sessionStorage.getItem("resume-job-title")
+        const yearsExperience = sessionStorage.getItem("resume-years-experience")
 
-        console.log("[RM] Session data:", { fileName, hasFileData: !!fileData, userId })
+        console.log("[RM] Session data:", { fileName, hasFileData: !!fileData, userId, jobTitle, yearsExperience })
 
-        if (!fileName || !fileData || !userId) {
+        if (!fileName || !fileData || !userId || !jobTitle || !yearsExperience) {
           console.error("[RM] Missing session data")
           router.push("/dashboard")
           return
@@ -47,6 +49,8 @@ export default function AnalyzingPage() {
         const formData = new FormData()
         formData.append("file", file)
         formData.append("userId", userId)
+        formData.append("jobTitle", jobTitle)
+        formData.append("yearsExperience", yearsExperience)
 
         console.log("[RM] Calling analyzeResume action")
         setStatus("Generating insights...")
@@ -60,6 +64,8 @@ export default function AnalyzingPage() {
         sessionStorage.removeItem("resume-file-name")
         sessionStorage.removeItem("resume-file-data")
         sessionStorage.removeItem("resume-user-id")
+        sessionStorage.removeItem("resume-job-title")
+        sessionStorage.removeItem("resume-years-experience")
 
         if (result.success) {
           console.log("[RM] Analysis successful, redirecting to:", result.resumeId)

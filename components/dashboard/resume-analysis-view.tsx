@@ -1,11 +1,24 @@
 "use client"
 
-import { TrendingUp, AlertCircle, Tag, FileText, Lightbulb, LinkedinIcon, Mail, Download, Wand2 } from "lucide-react"
+import {
+  TrendingUp,
+  AlertCircle,
+  Tag,
+  FileText,
+  Lightbulb,
+  LinkedinIcon,
+  Mail,
+  Download,
+  Wand2,
+  Briefcase,
+} from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import { fixResume } from "@/app/actions/fix-resume"
 import { useRouter } from "next/navigation"
+import { TemplateViewer } from "@/components/dashboard/template-viewer"
+import { getTemplatesForJob } from "@/lib/resume-templates"
 
 interface ResumeAnalysisViewProps {
   resume: {
@@ -19,11 +32,20 @@ interface ResumeAnalysisViewProps {
     created_at: string
     fixed_content?: string
     fixed_url?: string
+    target_job_title?: string
+    years_experience?: number
+    overall_score?: number
   }
 }
 
 export function ResumeAnalysisView({ resume }: ResumeAnalysisViewProps) {
   const atsScore = resume.ats_score ?? 0
+  const contentScore = resume.analysis?.content_score ?? 0
+  const jobMatchScore = resume.analysis?.job_match_score ?? 0
+  const educationScore = resume.analysis?.education_score ?? 0
+  const overallScore =
+    resume.overall_score ?? Math.round((atsScore + contentScore + jobMatchScore + educationScore) / 4)
+
   const analysis = resume.analysis ?? {}
   const suggestions = resume.suggestions ?? {}
   const tier = analysis.tier || "free"
@@ -32,6 +54,10 @@ export function ResumeAnalysisView({ resume }: ResumeAnalysisViewProps) {
   const router = useRouter()
 
   const improvements = analysis.improvements || []
+  const targetJob = resume.target_job_title || "Target Position"
+  const yearsExperience = resume.years_experience || 0
+
+  const relevantTemplates = getTemplatesForJob(targetJob, tier)
 
   const handleFixResume = async () => {
     setIsFixing(true)
@@ -162,64 +188,128 @@ Generated on: ${new Date().toLocaleDateString()}
             <p className="mt-1 text-sm text-muted-foreground">
               Analyzed on {new Date(resume.created_at).toLocaleDateString()} • {tier.toUpperCase()} Plan
             </p>
+            <p className="mt-1 text-sm font-medium text-primary">
+              Target Role: {targetJob} ({yearsExperience} years experience)
+            </p>
           </div>
         </div>
 
-        {/* ATS Score */}
-        <div className="rounded-lg border border-border bg-card p-8 shadow-sm">
-          <div className="flex items-center gap-6">
-            <div
-              className={`flex h-28 w-28 items-center justify-center rounded-full border-4 ${
-                atsScore >= 80 ? "border-green-500" : atsScore >= 60 ? "border-yellow-500" : "border-red-500"
-              }`}
-            >
-              <span className="text-4xl font-bold text-foreground">{atsScore}</span>
+        {/* Comprehensive Scoring Grid */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Overall Score - Largest */}
+          <div className="sm:col-span-2 rounded-lg border border-border bg-card p-6 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Overall Score</p>
+                <p className="mt-2 text-4xl font-bold text-foreground">{overallScore}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {overallScore >= 80 ? "Excellent" : overallScore >= 60 ? "Good" : "Needs Work"}
+                </p>
+              </div>
+              <div
+                className={`flex h-20 w-20 items-center justify-center rounded-full border-4 ${
+                  overallScore >= 80 ? "border-green-500" : overallScore >= 60 ? "border-yellow-500" : "border-red-500"
+                }`}
+              >
+                <TrendingUp className="h-8 w-8 text-muted-foreground" />
+              </div>
             </div>
-            <div>
-              <h2 className="text-2xl font-bold text-card-foreground">ATS Compatibility Score</h2>
-              <p className="mt-2 text-muted-foreground">
-                {atsScore >= 80
-                  ? "Excellent! Your resume is well-optimized for ATS systems."
-                  : atsScore >= 60
-                    ? "Good score, but optimization could improve your chances."
-                    : "Needs improvement to pass automated screening systems."}
-              </p>
+          </div>
+
+          {/* ATS Score */}
+          <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+            <p className="text-xs font-medium text-muted-foreground">ATS Compatibility</p>
+            <p className="mt-2 text-3xl font-bold text-foreground">{atsScore}</p>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
+              <div
+                className={`h-full transition-all ${atsScore >= 70 ? "bg-green-500" : atsScore >= 50 ? "bg-yellow-500" : "bg-red-500"}`}
+                style={{ width: `${atsScore}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Content Score */}
+          <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+            <p className="text-xs font-medium text-muted-foreground">Content Quality</p>
+            <p className="mt-2 text-3xl font-bold text-foreground">{contentScore}</p>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
+              <div
+                className={`h-full transition-all ${contentScore >= 70 ? "bg-green-500" : contentScore >= 50 ? "bg-yellow-500" : "bg-red-500"}`}
+                style={{ width: `${contentScore}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Job Match Score */}
+          <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+            <p className="text-xs font-medium text-muted-foreground">Job Match</p>
+            <p className="mt-2 text-3xl font-bold text-foreground">{jobMatchScore}</p>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
+              <div
+                className={`h-full transition-all ${jobMatchScore >= 70 ? "bg-green-500" : jobMatchScore >= 50 ? "bg-yellow-500" : "bg-red-500"}`}
+                style={{ width: `${jobMatchScore}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Education Score */}
+          <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+            <p className="text-xs font-medium text-muted-foreground">Education Relevance</p>
+            <p className="mt-2 text-3xl font-bold text-foreground">{educationScore}</p>
+            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
+              <div
+                className={`h-full transition-all ${educationScore >= 70 ? "bg-green-500" : educationScore >= 50 ? "bg-yellow-500" : "bg-red-500"}`}
+                style={{ width: `${educationScore}%` }}
+              />
             </div>
           </div>
         </div>
 
-        <div className="grid gap-8 lg:grid-cols-2">
-          {/* Strengths */}
-          <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-green-600" />
-              <h3 className="text-lg font-semibold text-card-foreground">Key Strengths</h3>
-            </div>
-            <ul className="mt-4 space-y-3">
-              {(analysis.strengths || []).map((strength: string, i: number) => (
-                <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
-                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-green-600" />
-                  <span>{strength}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+        {tier === "premium" && relevantTemplates.length > 0 && (
+          <TemplateViewer jobTitle={targetJob} userTier={tier} templates={relevantTemplates} />
+        )}
 
-          {/* Improvements */}
-          <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+        {/* Job Match Analysis Section */}
+        {suggestions.job_match_analysis && (
+          <div className="rounded-lg border border-primary/30 bg-primary/5 p-6 shadow-sm">
             <div className="flex items-center gap-2">
-              <AlertCircle className="h-5 w-5 text-orange-600" />
-              <h3 className="text-lg font-semibold text-card-foreground">Areas for Improvement</h3>
+              <Briefcase className="h-5 w-5 text-primary" />
+              <h3 className="text-lg font-semibold text-card-foreground">Job Match Analysis</h3>
             </div>
-            <ul className="mt-4 space-y-3">
-              {improvements.map((improvement: string, i: number) => (
-                <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
-                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-orange-600" />
-                  <span>{improvement}</span>
-                </li>
-              ))}
-            </ul>
+            <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{suggestions.job_match_analysis}</p>
           </div>
+        )}
+
+        {/* Strengths */}
+        <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="h-5 w-5 text-green-600" />
+            <h3 className="text-lg font-semibold text-card-foreground">Key Strengths</h3>
+          </div>
+          <ul className="mt-4 space-y-3">
+            {(analysis.strengths || []).map((strength: string, i: number) => (
+              <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-green-600" />
+                <span>{strength}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Improvements */}
+        <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-5 w-5 text-orange-600" />
+            <h3 className="text-lg font-semibold text-card-foreground">Areas for Improvement</h3>
+          </div>
+          <ul className="mt-4 space-y-3">
+            {improvements.map((improvement: string, i: number) => (
+              <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-orange-600" />
+                <span>{improvement}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         {/* Keywords */}
