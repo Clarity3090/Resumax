@@ -1,17 +1,6 @@
 "use client"
 
-import {
-  TrendingUp,
-  AlertCircle,
-  Tag,
-  FileText,
-  Lightbulb,
-  LinkedinIcon,
-  Mail,
-  Download,
-  Wand2,
-  Briefcase,
-} from "lucide-react"
+import { TrendingUp, AlertCircle, Tag, Lightbulb, LinkedinIcon, Mail, Download, Wand2, Briefcase } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
@@ -57,7 +46,7 @@ export function ResumeAnalysisView({ resume }: ResumeAnalysisViewProps) {
   const targetJob = resume.target_job_title || "Target Position"
   const yearsExperience = resume.years_experience || 0
 
-  const relevantTemplates = getTemplatesForJob(targetJob, tier)
+  const relevantTemplates = tier === "premium" ? getTemplatesForJob(targetJob, tier) : []
 
   const handleFixResume = async () => {
     setIsFixing(true)
@@ -351,27 +340,6 @@ Generated on: ${new Date().toLocaleDateString()}
                 </li>
               ))}
             </ul>
-          </div>
-        )}
-
-        {/* PREMIUM: Custom Templates */}
-        {tier === "premium" && suggestions.templates?.length > 0 && (
-          <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-            <div className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-purple-600" />
-              <h3 className="text-lg font-semibold text-card-foreground">Custom Template Suggestions</h3>
-              <span className="rounded-full bg-purple-600/10 px-2 py-0.5 text-xs font-semibold text-purple-600">
-                PREMIUM
-              </span>
-            </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              {suggestions.templates.map((template: string, i: number) => (
-                <div key={i} className="rounded-lg border border-border bg-secondary p-4 text-center">
-                  <FileText className="mx-auto h-8 w-8 text-purple-600" />
-                  <p className="mt-2 text-sm font-semibold text-foreground">{template}</p>
-                </div>
-              ))}
-            </div>
           </div>
         )}
 
