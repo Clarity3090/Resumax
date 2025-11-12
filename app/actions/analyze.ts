@@ -347,19 +347,18 @@ Provide 4 scores (0-100) and brief feedback:
         file_url: fileUrl,
         target_job_title: jobTitle,
         years_experience: yearsExperience,
-        ats_score: analysis.ats_score || 0,
-        content_score: analysis.content_score || 0,
-        job_match_score: analysis.job_match_score || 0,
-        education_score: analysis.education_score || 0,
-        overall_score:
+        ats_score: Math.round(analysis.ats_score || 0),
+        content_score: Math.round(analysis.content_score || 0),
+        job_match_score: Math.round(analysis.job_match_score || 0),
+        education_score: Math.round(analysis.education_score || 0),
+        overall_score: Math.round(
           analysis.overall_score ||
-          Math.round(
             ((analysis.ats_score || 0) +
               (analysis.content_score || 0) +
               (analysis.job_match_score || 0) +
               (analysis.education_score || 0)) /
               4,
-          ),
+        ),
         analysis: analysisData,
         suggestions: {
           keywords: analysis.keywords || [],
@@ -368,6 +367,8 @@ Provide 4 scores (0-100) and brief feedback:
           cover_letter_tips: analysis.cover_letter_tips || [],
           linkedin_tips: analysis.linkedin_tips || [],
           job_match_analysis: analysis.job_match_analysis || "",
+          strengths: analysis.strengths || [],
+          improvements: analysis.improvements || [],
         },
       })
       .select()
@@ -375,7 +376,8 @@ Provide 4 scores (0-100) and brief feedback:
 
     if (resumeError) {
       console.error("[RM] analyzeResume: Database save failed", resumeError)
-      return { success: false, error: "Failed to save analysis" }
+      console.error("[RM] analyzeResume: Error details:", JSON.stringify(resumeError, null, 2))
+      return { success: false, error: `Failed to save analysis: ${resumeError.message}` }
     }
 
     console.log("[RM] analyzeResume: Resume saved with ID:", resume.id)
