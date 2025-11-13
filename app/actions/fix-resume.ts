@@ -5,6 +5,8 @@ import { generateText } from "ai"
 import { PDFParser } from "pdf2json"
 import { Buffer } from "buffer"
 import { TextDecoder } from "util"
+import { put } from "@vercel/blob"
+import { jsPDF } from "jspdf"
 
 export async function fixResume(resumeId: string, userId: string) {
   try {
@@ -45,14 +47,12 @@ export async function fixResume(resumeId: string, userId: string) {
       const response = await fetch(resume.file_url)
       const arrayBuffer = await response.arrayBuffer()
 
-      // Try to extract text using pdf2json
       const pdfParser = new PDFParser()
 
       resumeText = await new Promise((resolve, reject) => {
         let text = ""
 
         pdfParser.on("pdfParser_dataError", () => {
-          // Fallback to basic text extraction
           const decoder = new TextDecoder("utf-8")
           resolve(
             decoder
@@ -89,7 +89,7 @@ export async function fixResume(resumeId: string, userId: string) {
       resumeText = "Resume content not available"
     }
 
-    const prompt = `You are a professional resume writer. Format this resume properly for the role: ${jobTitle} (${yearsExp} years experience).
+    const prompt = `You are a professional resume writer. Create an optimized, ATS-friendly resume for: ${jobTitle} (${yearsExp} years experience).
 
 CURRENT RESUME TEXT:
 ---
@@ -100,51 +100,53 @@ ANALYSIS FEEDBACK:
 Improvements needed: ${JSON.stringify(analysis.improvements || [])}
 Missing keywords: ${(suggestions.keywords || []).slice(0, 15).join(", ")}
 
-INSTRUCTIONS:
+FORMATTING REQUIREMENTS - MATCH THIS EXACT LAYOUT:
+
+First Name Last Name
+123 Maple Dr.   617-555-1234
+Anywhere, MA 02116  email@email.com
+
+
+Profile
+[2-3 sentences about what work you'd like to do, what motivates you, and what you want employers to know]
+
+
+Experience
+MM/YYYY-MM/YYYY    [Job Title]
+[Company Name] – [City, State]
+• Describe tasks and responsibilities with specific numbers showing growth
+• Use action verbs and quantify accomplishments
+• List jobs in reverse chronological order
+• Do not end bullet points with punctuation
+
+MM/YYYY-MM/YYYY    [Previous Job Title]
+[Company Name] – [City, State]
+• Include relevant volunteer or internship experience
+• Focus on achievements and measurable results
+
+
+Education
+YYYY           [Degree]: [Major]
+[University Name] - [City]
+
+
+Interest
+• [Interest 1]
+• [Interest 2]
+• [Interest 3]
+• [Interest 4]
+
+CRITICAL RULES:
 1. Keep ALL existing information (names, companies, dates, accomplishments)
-2. Format as a clean, professional, ATS-friendly resume
-3. Add missing sections if needed (Professional Summary, Skills)
-4. Enhance weak bullet points with metrics and stronger action verbs
-5. Naturally incorporate keywords for ${jobTitle}
+2. Use simple, clean formatting with proper spacing
+3. Dates in MM/YYYY-MM/YYYY format on the left
+4. Job titles and companies clearly separated
+5. Bullet points without ending punctuation
+6. Add missing keywords naturally in bullet points
+7. Enhance accomplishments with metrics where possible
+8. Keep it professional and ATS-friendly
 
-OUTPUT FORMAT (exactly like this):
-
-[FULL NAME]
-Email: email@example.com | Phone: (555) 123-4567 | LinkedIn: linkedin.com/in/name | Location: City, State
-
-PROFESSIONAL SUMMARY
-[2-3 sentences highlighting ${yearsExp}+ years of experience and key qualifications for ${jobTitle}]
-
-CORE SKILLS
-[Skill 1] • [Skill 2] • [Skill 3] • [Skill 4] • [Skill 5] • [Skill 6] • [Skill 7] • [Skill 8]
-
-PROFESSIONAL EXPERIENCE
-
-[Job Title] | [Company Name] | [City, State] | [Month Year] - [Month Year]
-• [Strong action verb] [specific accomplishment with metric] that resulted in [outcome]
-• [Achievement with numbers - percentage, dollar amount, time saved, etc.]
-• [Responsibility using power words like Led, Drove, Achieved, Implemented]
-• [Another quantified accomplishment relevant to ${jobTitle}]
-
-[Previous Job Title] | [Company Name] | [City, State] | [Month Year] - [Month Year]
-• [Accomplishment with metrics]
-• [Technical skill or tool used with result]
-• [Leadership or initiative with measurable impact]
-
-EDUCATION
-
-[Degree] in [Major] | [University Name] | [City, State] | [Graduation Year]
-• GPA: [X.XX] (if 3.5+) • Relevant Coursework: [Course 1], [Course 2], [Course 3]
-• Honors/Awards: [If applicable]
-
-PROJECTS (if applicable)
-[Project Name] | [Technologies Used]
-• [What you built and the impact/result]
-
-CERTIFICATIONS (if applicable)
-• [Certification Name] - [Issuing Organization] ([Year])
-
-Return ONLY the formatted resume text. NO explanations, NO markdown code blocks, just the clean resume.`
+Return ONLY the formatted resume text. NO explanations, NO markdown, just the clean resume matching the format above.`
 
     const result = await generateText({
       model: "openai/gpt-4o-mini",
@@ -154,10 +156,13 @@ Return ONLY the formatted resume text. NO explanations, NO markdown code blocks,
 
     const fixedContent = result.text.trim()
 
+    const pdfBlob = await generatePDF(fixedContent, resume.file_name)
+
     const { error: updateError } = await supabase
       .from("resumes")
       .update({
         fixed_content: fixedContent,
+        fixed_url: pdfBlob.url,
         fixed_at: new Date().toISOString(),
       })
       .eq("id", resumeId)
@@ -173,8 +178,74 @@ Return ONLY the formatted resume text. NO explanations, NO markdown code blocks,
         .eq("id", userId)
     }
 
-    return { success: true, fixedContent }
+    return { success: true, fixedContent, pdfUrl: pdfBlob.url }
   } catch (error: any) {
     return { success: false, error: error?.message || "Failed to fix resume. Please try again." }
   }
+}
+
+async function generatePDF(content: string, originalFileName: string) {
+  const doc = new jsPDF({
+    orientation: "portrait",
+    unit: "pt",
+    format: "letter",
+  })
+
+  const pageWidth = doc.internal.pageSize.getWidth()
+  const pageHeight = doc.internal.pageSize.getHeight()
+  const margin = 40
+  const maxWidth = pageWidth - 2 * margin
+
+  let y = margin
+
+  const lines = content.split("\n")
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim()
+
+    if (y > pageHeight - margin) {
+      doc.addPage()
+      y = margin
+    }
+
+    if (!line) {
+      y += 12
+      continue
+    }
+
+    if (i === 0 || line.match(/^[A-Z][a-z]+ [A-Z][a-z]+$/)) {
+      doc.setFontSize(18)
+      doc.setFont("helvetica", "bold")
+      y += 5
+    } else if (
+      line.match(
+        /^(Profile|Experience|Education|Interest|Skills|Certifications|Projects|Professional Summary|Core Skills)$/i,
+      )
+    ) {
+      doc.setFontSize(14)
+      doc.setFont("helvetica", "bold")
+      y += 15
+    } else if (line.startsWith("•")) {
+      doc.setFontSize(11)
+      doc.setFont("helvetica", "normal")
+    } else {
+      doc.setFontSize(11)
+      doc.setFont("helvetica", "normal")
+    }
+
+    const splitLines = doc.splitTextToSize(line, maxWidth)
+    doc.text(splitLines, margin, y)
+    y += splitLines.length * 14
+  }
+
+  const pdfBuffer = doc.output("arraybuffer")
+  const blob = new Blob([pdfBuffer], { type: "application/pdf" })
+
+  const fileName = originalFileName.replace(/\.[^/.]+$/, "") + "-optimized.pdf"
+  const uploadedBlob = await put(fileName, blob, {
+    access: "public",
+    contentType: "application/pdf",
+  })
+
+  return uploadedBlob
 }

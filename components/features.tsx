@@ -5,7 +5,7 @@ const features = [
     icon: FileSearch,
     title: "Deep ATS Analysis",
     description:
-      "Our AI scans your resume against real ATS algorithms used by Fortune 500 companies to identify optimization opportunities.",
+      "Our AI analyzes your resume against real ATS algorithms used by Fortune 500 companies to identify optimization opportunities.",
   },
   {
     icon: Target,

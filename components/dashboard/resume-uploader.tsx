@@ -44,7 +44,7 @@ export function ResumeUploader({ userId, creditsRemaining, subscriptionTier }: R
     if (!file) return
 
     if (creditsRemaining === 0 && subscriptionTier === "free") {
-      setError("You've used all your free scans. Please upgrade to continue.")
+      setError("You've used all your free credits. Please upgrade to continue.")
       return
     }
 
@@ -150,7 +150,7 @@ export function ResumeUploader({ userId, creditsRemaining, subscriptionTier }: R
           {!hasCredits && subscriptionTier === "free" && (
             <div className="rounded-lg border border-primary/30 bg-primary/10 p-4">
               <p className="text-sm text-foreground">
-                You've used all your free scans.{" "}
+                You've used all your free credits.{" "}
                 <Link href="/dashboard/upgrade" className="font-semibold text-primary hover:underline">
                   Upgrade your plan
                 </Link>{" "}

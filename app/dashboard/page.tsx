@@ -84,8 +84,8 @@ export default async function DashboardPage() {
                 </p>
                 <p className="mt-2 text-sm text-muted-foreground">
                   {profile?.credits_remaining === -1
-                    ? "Unlimited scans"
-                    : `${profile?.credits_remaining ?? 0} scans remaining`}
+                    ? "Unlimited credits"
+                    : `${profile?.credits_remaining ?? 0} credits remaining`}
                 </p>
                 <Button variant="outline" className="w-full mt-4 bg-transparent" asChild>
                   <Link href="/dashboard/upgrade">View Plans</Link>

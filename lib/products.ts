@@ -15,7 +15,7 @@ export const PRODUCTS: Product[] = [
     description: "Get started with basic resume analysis",
     priceInCents: 0,
     credits: 3,
-    features: ["3 Resume Scans", "Basic ATS Score", "General Recommendations", "Email Support"],
+    features: ["3 Resume Credits", "Basic ATS Score", "General Recommendations", "Email Support"],
   },
   {
     id: "pro",
@@ -25,7 +25,7 @@ export const PRODUCTS: Product[] = [
     credits: 20,
     popular: true,
     features: [
-      "20 Resume Scans/month",
+      "20 Resume Credits/month",
       "Detailed ATS Analysis",
       "Keyword Optimization",
       "Industry-Specific Tips",
@@ -39,7 +39,7 @@ export const PRODUCTS: Product[] = [
     priceInCents: 1999,
     credits: -1, // unlimited
     features: [
-      "Unlimited Resume Scans",
+      "Unlimited Resume Credits",
       "Advanced AI Analysis",
       "Custom Templates",
       "Cover Letter Review",

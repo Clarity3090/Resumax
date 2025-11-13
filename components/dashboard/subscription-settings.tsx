@@ -63,7 +63,7 @@ export function SubscriptionSettings({
             <div>
               <p className="font-medium capitalize text-foreground">{subscriptionTier} Plan</p>
               <p className="text-sm text-muted-foreground">
-                {creditsRemaining === -1 ? "Unlimited resume scans" : `${creditsRemaining} scans remaining`}
+                {creditsRemaining === -1 ? "Unlimited resume credits" : `${creditsRemaining} credits remaining`}
               </p>
             </div>
           </div>
@@ -124,7 +124,7 @@ export function SubscriptionSettings({
           <div className="rounded-lg border border-accent/50 bg-accent/10 p-4">
             <h3 className="font-semibold text-foreground">Upgrade for More Features</h3>
             <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-              <li>• More resume scans per month</li>
+              <li>• More resume credits per month</li>
               <li>• Advanced AI analysis with specific feedback</li>
               <li>• Priority support</li>
               <li>• Custom templates and cover letter tips</li>

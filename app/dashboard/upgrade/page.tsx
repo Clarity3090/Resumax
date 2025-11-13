@@ -24,7 +24,7 @@ export default async function UpgradePage() {
         <div className="space-y-8">
           <div className="text-center">
             <h1 className="text-3xl font-bold tracking-tight text-foreground">Upgrade Your Plan</h1>
-            <p className="mt-2 text-muted-foreground">Get more scans and advanced features</p>
+            <p className="mt-2 text-muted-foreground">Get more credits and advanced features</p>
           </div>
 
           <UpgradePricing currentTier={profile?.subscription_tier ?? "free"} />

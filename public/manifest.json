@@ -1,0 +1,22 @@
+{
+  "name": "Resumax - AI Resume Optimizer",
+  "short_name": "Resumax",
+  "description": "AI-powered resume optimization that helps you pass ATS systems and land more interviews",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
