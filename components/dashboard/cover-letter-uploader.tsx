@@ -2,8 +2,13 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Upload, FileText, X, Sparkles } from "lucide-react"
+import { Upload, FileText, X, Sparkles, Download } from "lucide-react"
 import Link from "next/link"
+import { analyzeCoverLetter, fixCoverLetter } from "@/app/actions/cover-letter"
+import { useToast } from "@/hooks/use-toast"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 
 interface CoverLetterUploaderProps {
   userId: string
@@ -12,55 +17,108 @@ interface CoverLetterUploaderProps {
 
 export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUploaderProps) {
   const [file, setFile] = useState<File | null>(null)
-  const [error, setError] = useState("")
+  const [jobTitle, setJobTitle] = useState("")
   const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [analysis, setAnalysis] = useState<any>(null)
+  const [fixedText, setFixedText] = useState<string | null>(null)
+  const { toast } = useToast()
 
-  const isPremium = subscriptionTier === "premium" || subscriptionTier === "PREMIUM"
+  const isPremium =
+    subscriptionTier?.toLowerCase() === "premium" || subscriptionTier === "premium" || subscriptionTier === "PREMIUM"
 
-  function handleFileSelect(selectedFile: File) {
+  console.log("[RM] Cover Letter Uploader - isPremium:", isPremium, "tier:", subscriptionTier)
+
+  async function handleFileSelect(selectedFile: File) {
     setFile(selectedFile)
-    setError("")
+    setAnalysis(null)
+    setFixedText(null)
   }
 
   function clearFile() {
     setFile(null)
+    setAnalysis(null)
+    setFixedText(null)
+  }
+
+  async function extractTextFromFile(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        const text = e.target?.result as string
+        // Basic text extraction - for PDFs this might need more sophisticated parsing
+        resolve(text)
+      }
+      reader.onerror = reject
+      reader.readAsText(file)
+    })
   }
 
   async function handleReview() {
     if (!file) return
-    if (!isPremium) return
+    if (!isPremium) {
+      toast({ title: "Premium subscription required", variant: "destructive" })
+      return
+    }
 
     setIsAnalyzing(true)
-    // TODO: Implement cover letter review logic
-    console.log("[RM] Reviewing cover letter:", file.name)
+    try {
+      const text = await extractTextFromFile(file)
+      const result = await analyzeCoverLetter(userId, text, jobTitle || undefined)
 
-    // Placeholder for now
-    setTimeout(() => {
+      if (result.error) {
+        toast({ title: "Analysis failed", description: result.error, variant: "destructive" })
+      } else {
+        setAnalysis(result.data)
+        toast({ title: "Analysis complete!" })
+      }
+    } catch (error) {
+      toast({ title: "Failed to analyze cover letter", variant: "destructive" })
+    } finally {
       setIsAnalyzing(false)
-      setError("Cover letter review functionality coming soon! We'll analyze tone, content, and job fit.")
-    }, 2000)
+    }
   }
 
   async function handleFix() {
     if (!file) return
-    if (!isPremium) return
+    if (!isPremium) {
+      toast({ title: "Premium subscription required", variant: "destructive" })
+      return
+    }
 
     setIsAnalyzing(true)
-    // TODO: Implement cover letter fix logic
-    console.log("[RM] Fixing cover letter:", file.name)
+    try {
+      const text = await extractTextFromFile(file)
+      const result = await fixCoverLetter(userId, text, jobTitle || undefined)
 
-    // Placeholder for now
-    setTimeout(() => {
+      if (result.error) {
+        toast({ title: "Fix failed", description: result.error, variant: "destructive" })
+      } else {
+        setFixedText(result.data?.fixedText || null)
+        toast({ title: "Cover letter optimized!" })
+      }
+    } catch (error) {
+      toast({ title: "Failed to fix cover letter", variant: "destructive" })
+    } finally {
       setIsAnalyzing(false)
-      setError("Cover letter fix functionality coming soon! We'll rewrite weak sections and optimize for impact.")
-    }, 2000)
+    }
+  }
+
+  function downloadFixedLetter() {
+    if (!fixedText) return
+    const blob = new Blob([fixedText], { type: "text/plain" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "optimized-cover-letter.txt"
+    a.click()
+    URL.revokeObjectURL(url)
   }
 
   return (
     <div className="rounded-lg border border-border bg-card p-8 shadow-sm">
       <div className="flex items-center gap-3 mb-2">
         <Sparkles className="h-6 w-6 text-primary" />
-        <h2 className="text-2xl font-bold text-foreground">Cover Letter Tools</h2>
+        <h2 className="text-2xl font-bold text-foreground">AI-Powered Cover Letter Tools</h2>
         {!isPremium && (
           <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Premium Only</span>
         )}
@@ -73,11 +131,11 @@ export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUpl
           <ul className="space-y-2 mb-4 text-sm text-muted-foreground">
             <li className="flex items-start gap-2">
               <span className="text-primary mt-0.5">✓</span>
-              <span>AI-powered cover letter review with scoring</span>
+              <span>AI-powered cover letter review with detailed scoring</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-primary mt-0.5">✓</span>
-              <span>Automatically fix weak sections and improve impact</span>
+              <span>Automatically rewrite and optimize weak sections</span>
             </li>
             <li className="flex items-start gap-2">
               <span className="text-primary mt-0.5">✓</span>
@@ -85,7 +143,7 @@ export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUpl
             </li>
             <li className="flex items-start gap-2">
               <span className="text-primary mt-0.5">✓</span>
-              <span>Get personalized suggestions based on industry</span>
+              <span>Get tone and impact analysis</span>
             </li>
           </ul>
           <Button className="w-full" asChild>
@@ -94,6 +152,16 @@ export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUpl
         </div>
       ) : (
         <div className="mt-8 space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="job-title-cl">Target Job Title (Optional)</Label>
+            <Input
+              id="job-title-cl"
+              placeholder="e.g., Senior Software Engineer"
+              value={jobTitle}
+              onChange={(e) => setJobTitle(e.target.value)}
+            />
+          </div>
+
           {!file ? (
             <div className="flex items-center justify-center rounded-lg border-2 border-dashed border-border bg-secondary/30 p-16 hover:border-primary/50 hover:bg-secondary/50 transition-colors">
               <label htmlFor="cover-letter-upload" className="flex cursor-pointer flex-col items-center gap-3">
@@ -101,11 +169,11 @@ export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUpl
                   <Upload className="h-8 w-8 text-primary" />
                 </div>
                 <span className="text-base font-semibold text-foreground">Upload your cover letter</span>
-                <span className="text-sm text-muted-foreground">PDF, DOC, or DOCX (max 5MB)</span>
+                <span className="text-sm text-muted-foreground">TXT, PDF, DOC, or DOCX</span>
                 <input
                   id="cover-letter-upload"
                   type="file"
-                  accept=".pdf,.doc,.docx"
+                  accept=".txt,.pdf,.doc,.docx"
                   onChange={(e) => {
                     const selectedFile = e.target.files?.[0]
                     if (selectedFile) handleFileSelect(selectedFile)
@@ -136,17 +204,71 @@ export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUpl
                   variant="outline"
                   className="h-11 text-base font-semibold bg-transparent"
                 >
-                  {isAnalyzing ? "Reviewing..." : "Review Cover Letter"}
+                  {isAnalyzing ? "Analyzing..." : "Analyze Cover Letter"}
                 </Button>
                 <Button onClick={handleFix} disabled={isAnalyzing} className="h-11 text-base font-semibold">
-                  {isAnalyzing ? "Fixing..." : "Fix Cover Letter"}
+                  {isAnalyzing ? "Optimizing..." : "Optimize Cover Letter"}
                 </Button>
               </div>
             </div>
           )}
 
-          {error && (
-            <div className="rounded-lg border border-primary/30 bg-primary/10 p-4 text-sm text-foreground">{error}</div>
+          {analysis && (
+            <Card className="border-primary/30">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Analysis Results</span>
+                  <span className="text-2xl font-bold text-primary">{analysis.score}/100</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <h4 className="font-semibold mb-2 text-green-600">Strengths:</h4>
+                  <ul className="list-disc list-inside space-y-1 text-sm">
+                    {analysis.strengths?.map((s: string, i: number) => (
+                      <li key={i}>{s}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h4 className="font-semibold mb-2 text-orange-600">Areas to Improve:</h4>
+                  <ul className="list-disc list-inside space-y-1 text-sm">
+                    {analysis.weaknesses?.map((w: string, i: number) => (
+                      <li key={i}>{w}</li>
+                    ))}
+                  </ul>
+                </div>
+                {analysis.improvements && (
+                  <div>
+                    <h4 className="font-semibold mb-2">Specific Improvements:</h4>
+                    <ul className="list-disc list-inside space-y-1 text-sm">
+                      {analysis.improvements?.map((imp: string, i: number) => (
+                        <li key={i}>{imp}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {fixedText && (
+            <Card className="border-primary/30">
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Optimized Cover Letter</span>
+                  <Button onClick={downloadFixedLetter} size="sm" variant="outline">
+                    <Download className="h-4 w-4 mr-2" />
+                    Download
+                  </Button>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="whitespace-pre-wrap rounded-lg bg-secondary/30 p-4 text-sm max-h-96 overflow-y-auto">
+                  {fixedText}
+                </div>
+              </CardContent>
+            </Card>
           )}
         </div>
       )}

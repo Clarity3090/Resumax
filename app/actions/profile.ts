@@ -22,7 +22,7 @@ export async function updateProfile(userId: string, updates: { full_name?: strin
 
     return { success: true }
   } catch (error) {
-    console.error("[v0] Update profile error:", error)
+    console.error("[RM] Update profile error:", error)
     return { success: false, error: "Failed to update profile" }
   }
 }

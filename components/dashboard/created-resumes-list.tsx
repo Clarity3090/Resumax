@@ -125,7 +125,10 @@ export function CreatedResumesList({ resumes }: { resumes: CreatedResume[] }) {
                 <Button
                   variant="outline"
                   className="flex-1 bg-transparent"
-                  onClick={() => router.push(`/dashboard/creator/${resume.id}`)}
+                  onClick={() => {
+                    console.log("[RM] Navigating to editor:", resume.id)
+                    router.push(`/dashboard/creator/${resume.id}`)
+                  }}
                 >
                   <Pencil className="h-4 w-4 mr-2" />
                   Edit
