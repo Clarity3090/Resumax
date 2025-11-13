@@ -23,8 +23,7 @@ export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUpl
   const [fixedText, setFixedText] = useState<string | null>(null)
   const { toast } = useToast()
 
-  const isPremium =
-    subscriptionTier?.toLowerCase() === "premium" || subscriptionTier === "premium" || subscriptionTier === "PREMIUM"
+  const isPremium = subscriptionTier?.toLowerCase() === "premium"
 
   console.log("[RM] Cover Letter Uploader - isPremium:", isPremium, "tier:", subscriptionTier)
 

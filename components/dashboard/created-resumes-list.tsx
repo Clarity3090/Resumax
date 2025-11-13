@@ -17,6 +17,7 @@ import { Plus, FileText, Pencil, Trash2 } from "lucide-react"
 import { createResume, deleteResume } from "@/app/actions/created-resume"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
+import Link from "next/link"
 
 interface CreatedResume {
   id: string
@@ -122,16 +123,11 @@ export function CreatedResumesList({ resumes }: { resumes: CreatedResume[] }) {
                 <CardDescription>Last updated: {new Date(resume.updated_at).toLocaleDateString()}</CardDescription>
               </CardHeader>
               <CardContent className="flex gap-2">
-                <Button
-                  variant="outline"
-                  className="flex-1 bg-transparent"
-                  onClick={() => {
-                    console.log("[RM] Navigating to editor:", resume.id)
-                    router.push(`/dashboard/creator/${resume.id}`)
-                  }}
-                >
-                  <Pencil className="h-4 w-4 mr-2" />
-                  Edit
+                <Button variant="outline" className="flex-1 bg-transparent" asChild>
+                  <Link href={`/dashboard/creator/${resume.id}`}>
+                    <Pencil className="h-4 w-4 mr-2" />
+                    Edit
+                  </Link>
                 </Button>
                 <Button variant="outline" size="icon" onClick={() => handleDelete(resume.id)}>
                   <Trash2 className="h-4 w-4" />
