@@ -14,7 +14,7 @@ export const metadata = {
   authors: [{ name: "Resumax" }],
   creator: "Resumax",
   publisher: "Resumax",
-  metadataBase: new URL("https://resumax.vercel.app"),
+  metadataBase: new URL("https://resumax.xyz"),
   openGraph: {
     title: "Resumax",
     description: "AI-powered resume optimization that helps you pass ATS systems and land more interviews.",
@@ -28,11 +28,7 @@ export const metadata = {
     description: "AI-powered resume optimization that helps you pass ATS systems and land more interviews.",
   },
   icons: {
-    icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/icon-light-32x32.png", sizes: "32x32", type: "image/png" },
-    ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
   },
     generator: 'v0.app'
 }

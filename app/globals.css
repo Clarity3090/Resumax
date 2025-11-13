@@ -123,6 +123,17 @@
   }
 }
 
+/* Added smooth scroll behavior for parallax effect */
+html {
+  scroll-behavior: smooth;
+}
+
+@supports (scroll-behavior: smooth) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   font-feature-settings: "rlig" 1, "calt" 1;
 }
@@ -228,7 +239,7 @@ body {
   animation: spin 1s linear infinite;
 }
 
-/* Updated carousel animation to be smoother with consistent logo spacing */
+/* Updated carousel animation for perfectly smooth loop without gaps */
 @keyframes carouselScroll {
   0% {
     transform: translateX(0);
@@ -241,6 +252,10 @@ body {
 .animate-carousel {
   animation: carouselScroll 60s linear infinite;
   will-change: transform;
+}
+
+.animate-carousel:hover {
+  animation-play-state: paused;
 }
 
 /* Rotating cube animation */
@@ -369,4 +384,26 @@ body {
 
 .highlight-improvement:hover {
   background-color: rgba(251, 191, 36, 0.5);
+}
+
+/* Mobile responsive styles for better mobile accessibility */
+@media (max-width: 768px) {
+  .animate-fadeInUp,
+  .animate-slideInFromLeft,
+  .animate-slideInFromRight {
+    animation-duration: 0.4s;
+  }
+
+  h1 {
+    font-size: 2.5rem !important;
+  }
+
+  .grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .text-2xl {
+    font-size: 1.25rem;
+  }
 }

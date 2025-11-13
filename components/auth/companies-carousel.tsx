@@ -87,11 +87,11 @@ export function CompaniesCarousel() {
   const duplicatedCompanies = [...companies, ...companies, ...companies]
 
   return (
-    <div className="w-full py-20 overflow-hidden bg-transparent">
-      <div className="text-center text-sm text-muted-foreground mb-10 px-4">
-        Resumax users have landed roles at leading companies
+    <div className="w-full py-12 overflow-hidden bg-transparent">
+      <div className="text-center text-sm text-muted-foreground mb-8 px-4">
+        Resumes so good they land interviews at leading companies
       </div>
-      <div className="relative flex overflow-hidden py-10">
+      <div className="relative flex overflow-hidden py-8">
         <div className="flex gap-16 animate-carousel" style={{ minWidth: "300%" }}>
           {duplicatedCompanies.map((company, idx) => (
             <div key={idx} className="flex-shrink-0 flex items-center justify-center w-40 h-20">

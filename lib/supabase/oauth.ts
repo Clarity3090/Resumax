@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/client"
 
 export async function signInWithGoogle() {
   const supabase = createClient()
-  const redirectUrl = process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/auth/callback`
+  const redirectUrl = process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `https://resumax.xyz/auth/callback`
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
@@ -25,7 +25,7 @@ export async function signInWithGoogle() {
 
 export async function signInWithGitHub() {
   const supabase = createClient()
-  const redirectUrl = process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/auth/callback`
+  const redirectUrl = process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `https://resumax.xyz/auth/callback`
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "github",

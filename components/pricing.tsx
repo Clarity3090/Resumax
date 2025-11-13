@@ -38,7 +38,7 @@ export function Pricing() {
 
                 <div className="mt-6 flex items-baseline gap-1">
                   <span className="text-4xl font-bold text-foreground">${(product.priceInCents / 100).toFixed(2)}</span>
-                  <span className="text-sm text-muted-foreground">/forever</span>
+                  <span className="text-sm text-muted-foreground">{product.id === "free" ? "/forever" : "/month"}</span>
                 </div>
 
                 <Button className="mt-6" variant={product.popular ? "default" : "outline"} asChild>

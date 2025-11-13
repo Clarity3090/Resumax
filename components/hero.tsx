@@ -9,7 +9,7 @@ export function Hero() {
     <section className="relative overflow-hidden bg-background">
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px]" />
 
-      <div className="relative mx-auto max-w-7xl px-6 py-24 sm:py-32 lg:px-8 lg:py-40">
+      <div className="relative mx-auto max-w-7xl px-6 py-20 sm:py-28 lg:px-8 lg:py-32">
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="text-balance text-6xl font-bold tracking-tight text-foreground sm:text-7xl lg:text-8xl mb-6 animate-fadeInUp">
             Resumax
@@ -44,27 +44,27 @@ export function Hero() {
             </Button>
           </div>
 
-          <div className="mt-16 grid grid-cols-3 gap-8 animate-fadeInUp">
-            <div className="flex flex-col items-center">
-              <div className="flex items-center gap-1 text-yellow-500 mb-2">
-                <Star className="h-5 w-5 fill-current" />
-                <Star className="h-5 w-5 fill-current" />
-                <Star className="h-5 w-5 fill-current" />
-                <Star className="h-5 w-5 fill-current" />
-                <Star className="h-5 w-5 fill-current" />
+          <div className="mt-12 grid grid-cols-3 gap-6 animate-fadeInUp">
+            <div className="flex flex-col items-center gap-1">
+              <div className="flex items-center gap-0.5 text-yellow-500 mb-1">
+                <Star className="h-4 w-4 fill-current" />
+                <Star className="h-4 w-4 fill-current" />
+                <Star className="h-4 w-4 fill-current" />
+                <Star className="h-4 w-4 fill-current" />
+                <Star className="h-4 w-4 fill-current" />
               </div>
               <p className="text-2xl font-bold text-foreground">4.9/5</p>
               <p className="text-sm text-muted-foreground">User Rating</p>
             </div>
 
-            <div className="flex flex-col items-center">
-              <Users className="h-8 w-8 text-primary mb-2" />
+            <div className="flex flex-col items-center gap-1">
+              <Users className="h-7 w-7 text-primary mb-1" />
               <p className="text-2xl font-bold text-foreground">50K+</p>
               <p className="text-sm text-muted-foreground">Resumes Analyzed</p>
             </div>
 
-            <div className="flex flex-col items-center">
-              <TrendingUp className="h-8 w-8 text-accent mb-2" />
+            <div className="flex flex-col items-center gap-1">
+              <TrendingUp className="h-7 w-7 text-accent mb-1" />
               <p className="text-2xl font-bold text-foreground">85%</p>
               <p className="text-sm text-muted-foreground">Higher Response Rate</p>
             </div>

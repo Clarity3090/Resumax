@@ -26,11 +26,11 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen bg-background">
       <Hero />
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
+      <div className="mx-auto max-w-7xl px-6 py-8 lg:px-8">
         <CompaniesCarousel />
       </div>
 
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
+      <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
         <div className="rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 p-12 text-center">
           <div className="flex justify-center mb-4">
             <Badge variant="default" className="bg-primary/20 text-primary border-primary/30">
