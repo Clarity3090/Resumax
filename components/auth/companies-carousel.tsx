@@ -1,6 +1,10 @@
 "use client"
 
+import { useEffect, useRef } from "react"
+
 export function CompaniesCarousel() {
+  const carouselRef = useRef<HTMLDivElement>(null)
+
   const companies = [
     {
       name: "Microsoft",
@@ -84,7 +88,39 @@ export function CompaniesCarousel() {
     },
   ]
 
-  const duplicatedCompanies = [...companies, ...companies, ...companies]
+  const duplicatedCompanies = [...companies, ...companies]
+
+  useEffect(() => {
+    const carousel = carouselRef.current
+    if (!carousel) return
+
+    let animationFrameId: number
+    let position = 0
+    const speed = 0.5 // pixels per frame
+    const itemWidth = 224 // 160px width + 64px gap (w-40 + gap-16)
+    const totalWidth = companies.length * itemWidth
+
+    const animate = () => {
+      position -= speed
+
+      // Seamlessly reset position when first set is fully scrolled
+      if (Math.abs(position) >= totalWidth) {
+        position = 0
+      }
+
+      if (carousel) {
+        carousel.style.transform = `translateX(${position}px)`
+      }
+
+      animationFrameId = requestAnimationFrame(animate)
+    }
+
+    animationFrameId = requestAnimationFrame(animate)
+
+    return () => {
+      cancelAnimationFrame(animationFrameId)
+    }
+  }, [companies.length])
 
   return (
     <div className="w-full py-12 overflow-hidden bg-transparent">
@@ -92,7 +128,7 @@ export function CompaniesCarousel() {
         Resumes so good they land interviews at leading companies
       </div>
       <div className="relative flex overflow-hidden py-8">
-        <div className="flex gap-16 animate-carousel" style={{ minWidth: "300%" }}>
+        <div ref={carouselRef} className="flex gap-16 transition-none">
           {duplicatedCompanies.map((company, idx) => (
             <div key={idx} className="flex-shrink-0 flex items-center justify-center w-40 h-20">
               <img
