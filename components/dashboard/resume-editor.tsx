@@ -189,6 +189,13 @@ function SectionEditor({
   onDelete: () => void
   onClose: () => void
 }) {
+  const [localContent, setLocalContent] = useState(section.content)
+
+  const handleContentChange = (newContent: any) => {
+    setLocalContent(newContent)
+    onUpdate({ content: newContent })
+  }
+
   if (!isEditing) {
     return (
       <Card className="p-6">
@@ -202,6 +209,20 @@ function SectionEditor({
               <Trash2 className="h-4 w-4" />
             </Button>
           </div>
+        </div>
+        <div className="mt-2 text-sm text-muted-foreground">
+          {section.type === "experience" && localContent.title && (
+            <p>
+              {localContent.title} at {localContent.company}
+            </p>
+          )}
+          {section.type === "education" && localContent.degree && (
+            <p>
+              {localContent.degree} in {localContent.major}
+            </p>
+          )}
+          {section.type === "skills" && localContent.skills && <p>{localContent.skills.slice(0, 50)}...</p>}
+          {section.type === "projects" && localContent.name && <p>{localContent.name}</p>}
         </div>
       </Card>
     )
@@ -221,18 +242,10 @@ function SectionEditor({
           </Button>
         </div>
 
-        {section.type === "experience" && (
-          <ExperienceEditor content={section.content} onChange={(content) => onUpdate({ content })} />
-        )}
-        {section.type === "education" && (
-          <EducationEditor content={section.content} onChange={(content) => onUpdate({ content })} />
-        )}
-        {section.type === "skills" && (
-          <SkillsEditor content={section.content} onChange={(content) => onUpdate({ content })} />
-        )}
-        {section.type === "projects" && (
-          <ProjectsEditor content={section.content} onChange={(content) => onUpdate({ content })} />
-        )}
+        {section.type === "experience" && <ExperienceEditor content={localContent} onChange={handleContentChange} />}
+        {section.type === "education" && <EducationEditor content={localContent} onChange={handleContentChange} />}
+        {section.type === "skills" && <SkillsEditor content={localContent} onChange={handleContentChange} />}
+        {section.type === "projects" && <ProjectsEditor content={localContent} onChange={handleContentChange} />}
       </div>
     </Card>
   )
