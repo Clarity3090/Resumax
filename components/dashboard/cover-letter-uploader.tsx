@@ -25,8 +25,6 @@ export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUpl
 
   const isPremium = subscriptionTier?.toLowerCase() === "premium"
 
-  console.log("[RM] Cover Letter Uploader - isPremium:", isPremium, "tier:", subscriptionTier)
-
   async function handleFileSelect(selectedFile: File) {
     setFile(selectedFile)
     setAnalysis(null)
