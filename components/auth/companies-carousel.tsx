@@ -97,7 +97,7 @@ export function CompaniesCarousel() {
     let animationFrameId: number
     let position = 0
     const speed = 0.5 // pixels per frame
-    const itemWidth = 224 // 160px width + 64px gap (w-40 + gap-16)
+    const itemWidth = 192 // 160px width + 32px gap
     const totalWidth = companies.length * itemWidth
 
     const animate = () => {
@@ -128,7 +128,7 @@ export function CompaniesCarousel() {
         Resumes so good they land interviews at leading companies
       </div>
       <div className="relative flex overflow-hidden py-8">
-        <div ref={carouselRef} className="flex gap-16 transition-none">
+        <div ref={carouselRef} className="flex gap-8 transition-none">
           {duplicatedCompanies.map((company, idx) => (
             <div key={idx} className="flex-shrink-0 flex items-center justify-center w-40 h-20">
               <img
