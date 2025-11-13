@@ -4,8 +4,11 @@ import { DashboardHeader } from "@/components/dashboard/dashboard-header"
 import { ResumeUploader } from "@/components/dashboard/resume-uploader"
 import { ResumeList } from "@/components/dashboard/resume-list"
 import { DashboardStats } from "@/components/dashboard/dashboard-stats"
+import { CoverLetterUploader } from "@/components/dashboard/cover-letter-uploader"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
+import { FileText } from "lucide-react"
 
 export default async function DashboardPage() {
   const supabase = await createClient()
@@ -55,6 +58,31 @@ export default async function DashboardPage() {
             </p>
           </div>
 
+          {/* Resume Creator CTA button */}
+          <div className="animate-fadeInUp">
+            <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20">
+              <CardContent className="flex items-center justify-between p-6">
+                <div className="flex items-center gap-4">
+                  <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center">
+                    <FileText className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-lg">Resume Creator</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Build professional resumes from scratch with our easy editor
+                    </p>
+                  </div>
+                </div>
+                <Button asChild size="lg">
+                  <Link href="/dashboard/creator">
+                    <FileText className="h-5 w-5 mr-2" />
+                    Create Resume
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+
           {/* Stats section */}
           <div className="animate-fadeInUp">
             <DashboardStats
@@ -67,12 +95,15 @@ export default async function DashboardPage() {
 
           {/* Main content grid */}
           <div className="grid gap-8 lg:grid-cols-3 animate-fadeInUp">
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-2 space-y-8">
               <ResumeUploader
                 userId={user.id}
                 creditsRemaining={profile?.credits_remaining ?? 0}
                 subscriptionTier={profile?.subscription_tier ?? "free"}
               />
+
+              {/* Cover letter uploader */}
+              <CoverLetterUploader userId={user.id} subscriptionTier={profile?.subscription_tier ?? "free"} />
             </div>
 
             {/* Plan info card */}

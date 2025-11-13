@@ -41,9 +41,10 @@ export const PRODUCTS: Product[] = [
     features: [
       "Unlimited Resume Credits",
       "Advanced AI Analysis",
-      "Custom Templates",
-      "Cover Letter Review",
-      "LinkedIn Profile Tips",
+      "Cover Letter Review & Score",
+      "AI-Powered Cover Letter Fixes",
+      "Custom Resume Templates",
+      "Resume Creator Access",
       "Dedicated Support",
     ],
   },
