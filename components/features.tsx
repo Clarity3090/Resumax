@@ -68,5 +68,3 @@ export function Features() {
     </section>
   )
 }
-
-println("testing how commits work with vercel.")
