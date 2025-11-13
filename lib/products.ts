@@ -15,7 +15,13 @@ export const PRODUCTS: Product[] = [
     description: "Get started with basic resume analysis",
     priceInCents: 0,
     credits: 3,
-    features: ["3 Resume Credits", "Basic ATS Score", "General Recommendations", "Email Support"],
+    features: [
+      "3 Resume Credits",
+      "Basic ATS Score",
+      "Resume Creator Access", // Added resume creator to free
+      "General Recommendations",
+      "Email Support",
+    ],
   },
   {
     id: "pro",
@@ -26,6 +32,7 @@ export const PRODUCTS: Product[] = [
     popular: true,
     features: [
       "20 Resume Credits/month",
+      "Resume Creator Access", // Added resume creator to pro
       "Detailed ATS Analysis",
       "Keyword Optimization",
       "Industry-Specific Tips",
@@ -41,10 +48,10 @@ export const PRODUCTS: Product[] = [
     features: [
       "Unlimited Resume Credits",
       "Advanced AI Analysis",
-      "Cover Letter Review & Score",
-      "AI-Powered Cover Letter Fixes",
-      "Custom Resume Templates",
       "Resume Creator Access",
+      "Cover Letter Review & Score", // Kept cover letter features
+      "AI-Powered Cover Letter Fixes", // Kept cover letter features
+      "Custom Resume Templates",
       "Dedicated Support",
     ],
   },

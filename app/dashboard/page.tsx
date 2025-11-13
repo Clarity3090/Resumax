@@ -3,6 +3,8 @@ import { redirect } from "next/navigation"
 import { DashboardHeader } from "@/components/dashboard/dashboard-header"
 import { ResumeUploader } from "@/components/dashboard/resume-uploader"
 import { DashboardStats } from "@/components/dashboard/dashboard-stats"
+import { CoverLetterUploader } from "@/components/dashboard/cover-letter-uploader"
+import { HistoryList } from "@/components/dashboard/history-list"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -37,6 +39,13 @@ export default async function DashboardPage() {
     resumes && resumes.length > 0
       ? Math.round(resumes.reduce((sum, r) => sum + (r.ats_score ?? 0), 0) / resumes.length)
       : 0
+
+  const { data: recentResumes } = await supabase
+    .from("resumes")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(5)
 
   return (
     <div className="min-h-screen bg-background">
@@ -103,12 +112,16 @@ export default async function DashboardPage() {
             </Card>
           </div>
 
-          {/* Recent analyses link */}
-          <div className="flex justify-between items-center pt-4">
-            <h2 className="text-xl font-semibold">Recent Analyses</h2>
-            <Button variant="link" asChild>
-              <Link href="/dashboard/history">View All →</Link>
-            </Button>
+          <CoverLetterUploader userId={user.id} subscriptionTier={profile?.subscription_tier ?? "free"} />
+
+          <div className="space-y-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-xl font-semibold">Recent Analyses</h2>
+              <Button variant="link" asChild>
+                <Link href="/dashboard/history">View All →</Link>
+              </Button>
+            </div>
+            <HistoryList resumes={recentResumes || []} />
           </div>
         </div>
       </main>

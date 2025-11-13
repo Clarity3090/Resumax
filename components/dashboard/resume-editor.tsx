@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -190,6 +190,10 @@ function SectionEditor({
   onClose: () => void
 }) {
   const [localContent, setLocalContent] = useState(section.content)
+
+  useEffect(() => {
+    setLocalContent(section.content)
+  }, [section.content, isEditing])
 
   const handleContentChange = (newContent: any) => {
     setLocalContent(newContent)
