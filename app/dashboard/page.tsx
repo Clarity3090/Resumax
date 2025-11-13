@@ -59,6 +59,20 @@ export default async function DashboardPage() {
             <p className="mt-2 text-muted-foreground">Choose how you want to build your perfect resume</p>
           </div>
 
+          <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground">Current Plan</p>
+                <p className="text-xl font-bold capitalize">{profile?.subscription_tier ?? "free"} Plan</p>
+              </div>
+              {profile?.subscription_tier !== "premium" && profile?.subscription_tier !== "PREMIUM" && (
+                <Button asChild variant="outline">
+                  <Link href="/dashboard/upgrade">Upgrade Plan</Link>
+                </Button>
+              )}
+            </div>
+          </div>
+
           {/* Stats */}
           <DashboardStats
             totalResumes={totalResumes ?? 0}

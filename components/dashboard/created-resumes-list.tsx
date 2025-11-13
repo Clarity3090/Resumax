@@ -50,7 +50,7 @@ export function CreatedResumesList({ resumes }: { resumes: CreatedResume[] }) {
     toast({ title: "Resume created successfully!" })
     setOpen(false)
     setTitle("")
-    router.push(`/dashboard/creator/${result.data.id}`)
+    router.replace(`/dashboard/creator/${result.data.id}`)
   }
 
   const handleDelete = async (id: string) => {

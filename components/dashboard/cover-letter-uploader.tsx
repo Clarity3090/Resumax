@@ -15,7 +15,7 @@ export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUpl
   const [error, setError] = useState("")
   const [isAnalyzing, setIsAnalyzing] = useState(false)
 
-  const isPremium = subscriptionTier === "premium"
+  const isPremium = subscriptionTier === "premium" || subscriptionTier === "PREMIUM"
 
   function handleFileSelect(selectedFile: File) {
     setFile(selectedFile)
