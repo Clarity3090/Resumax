@@ -1,55 +1,48 @@
-import { createClient } from "@/lib/supabase/server"
-import { redirect } from "next/navigation"
-import { DashboardHeader } from "@/components/dashboard/dashboard-header"
-import { ResumeEditor } from "@/components/dashboard/resume-editor"
+import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { DashboardHeader } from "@/components/dashboard/dashboard-header";
+import { ResumeAnalysisView } from "@/components/dashboard/resume-analysis-view";
 
-export default async function ResumeEditorPage({ params }: { params: { id: string } }) {
-  const supabase = await createClient()
+interface ResumeDetailPageProps {
+  params: { id: string };
+}
+
+export default async function ResumeDetailPage({ params }: ResumeDetailPageProps) {
+  const { id } = params;
+  const supabase = createClient();
 
   const {
-    data: { user },
-  } = await supabase.auth.getUser()
+    data: user,
+    error: userError
+  } = await supabase.auth.getUser();
 
-  if (!user) {
-    redirect("/auth/login")
+  if (!user || userError) {
+    redirect("/auth/login");
   }
 
-  const { data: profile, error: profileError } = await supabase
+  const { data: profile } = await supabase
     .from("profiles")
     .select("*")
     .eq("id", user.id)
-    .single()
+    .single();
 
-  if (profileError) {
-    console.error("[RM] ResumeEditorPage: Error fetching profile:", profileError)
-    redirect("/dashboard")
-  }
-
-  const { data: resume, error: resumeError } = await supabase
-    .from("created_resumes")
+  const { data: resume } = await supabase
+    .from("resumes")
     .select("*")
-    .eq("id", params.id)
+    .eq("id", id)
     .eq("user_id", user.id)
-    .single()
-
-  if (resumeError) {
-    console.error("[RM] ResumeEditorPage: Error fetching resume:", {
-      error: resumeError,
-      resumeId: params.id,
-      userId: user.id,
-    })
-    redirect("/dashboard/creator")
-  }
+    .single();
 
   if (!resume) {
-    console.warn("[RM] ResumeEditorPage: Resume not found:", params.id)
-    redirect("/dashboard/creator")
+    redirect("/dashboard");
   }
 
   return (
     <div className="min-h-screen bg-background">
       <DashboardHeader user={{ email: user.email!, full_name: profile?.full_name }} />
-      <ResumeEditor resume={resume} />
+      <main className="mx-auto max-w-7xl px-6 py-8">
+        <ResumeAnalysisView resume={resume} />
+      </main>
     </div>
-  )
+  );
 }
