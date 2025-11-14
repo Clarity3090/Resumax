@@ -18,7 +18,7 @@ export const PRODUCTS: Product[] = [
     features: [
       "3 Resume Credits",
       "Basic ATS Score",
-      "Resume Creator Access", // Added resume creator to free
+      "Resume Creator Access",
       "General Recommendations",
       "Email Support",
     ],
@@ -27,12 +27,12 @@ export const PRODUCTS: Product[] = [
     id: "pro",
     name: "Pro",
     description: "Perfect for active job seekers",
-    priceInCents: 999,
+    priceInCents: 499,
     credits: 20,
     popular: true,
     features: [
       "20 Resume Credits/month",
-      "Resume Creator Access", // Added resume creator to pro
+      "Resume Creator Access",
       "Detailed ATS Analysis",
       "Keyword Optimization",
       "Industry-Specific Tips",
@@ -43,14 +43,14 @@ export const PRODUCTS: Product[] = [
     id: "premium",
     name: "Premium",
     description: "For serious professionals",
-    priceInCents: 1999,
-    credits: -1, // unlimited
+    priceInCents: 999,
+    credits: -1,
     features: [
       "Unlimited Resume Credits",
       "Advanced AI Analysis",
       "Resume Creator Access",
-      "Cover Letter Review & Score", // Kept cover letter features
-      "AI-Powered Cover Letter Fixes", // Kept cover letter features
+      "Cover Letter Review & Score",
+      "AI-Powered Cover Letter Fixes",
       "Custom Resume Templates",
       "Dedicated Support",
     ],

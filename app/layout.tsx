@@ -58,7 +58,7 @@ export const metadata: Metadata = {
         url: "https://resumax.xyz/logo.png",
         width: 1200,
         height: 630,
-        alt: "Resumax - AI Resume Optimizer Logo",
+        alt: "Resumax Logo - AI Resume Optimizer",
         type: "image/png",
       },
     ],
@@ -87,10 +87,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/logo.png", type: "image/png", sizes: "512x512" },
+      { url: "/icon.svg", type: "image/svg+xml" },
     ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: "/logo.png", sizes: "180x180", type: "image/png" }],
     shortcut: "/logo.png",
   },
   manifest: "/manifest.json",
@@ -106,7 +106,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/logo.png" type="image/png" sizes="any" />
-        <link rel="apple-touch-icon" href="/apple-icon.png" />
+        <link rel="apple-touch-icon" href="/logo.png" />
         <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
         <meta name="theme-color" content="#1e40af" media="(prefers-color-scheme: dark)" />
         {/* Preconnect to external domains for faster loading */}

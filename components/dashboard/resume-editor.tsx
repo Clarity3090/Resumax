@@ -6,8 +6,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card } from "@/components/ui/card"
-import { Plus, Pencil, Trash2, Save, ArrowLeft } from 'lucide-react'
-import { updateResume } from "@/app/actions/created-resume"
+import { Plus, Pencil, Trash2, Save, ArrowLeft, Download } from 'lucide-react'
+import { updateResume, exportResume } from "@/app/actions/created-resume"
 import { useRouter } from 'next/navigation'
 import { useToast } from "@/hooks/use-toast"
 import { ResumePDFPreview } from "./resume-pdf-preview"
@@ -21,26 +21,73 @@ interface ResumeSection {
   items?: any[] // Added items array for multiple entries
 }
 
-export function ResumeEditor({ resume, isMobile = false }: { resume: any; isMobile?: boolean }) {
+export function ResumeEditor({ resume, isMobile = false, userId, creditsRemaining }: { resume: any; isMobile?: boolean; userId: string; creditsRemaining: number }) {
   const [personalInfo, setPersonalInfo] = useState(resume.personal_info || {})
   const [sections, setSections] = useState<ResumeSection[]>(resume.sections || [])
   const [editingSection, setEditingSection] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle") // Added save status tracking
+  const [exporting, setExporting] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
 
+  const formatPhoneNumber = (value: string) => {
+    const cleaned = value.replace(/\D/g, "")
+    if (cleaned.length <= 3) return cleaned
+    if (cleaned.length <= 6) return `(${cleaned.slice(0, 3)}) ${cleaned.slice(3)}`
+    return `(${cleaned.slice(0, 3)}) ${cleaned.slice(3, 6)}-${cleaned.slice(6, 10)}`
+  }
+
   const handleSave = async () => {
     setSaving(true)
+    setSaveStatus("saving") // Update status to saving
     const result = await updateResume(resume.id, { personal_info: personalInfo, sections })
     setSaving(false)
 
     if (result.error) {
       toast({ title: "Failed to save", description: result.error, variant: "destructive" })
+      setSaveStatus("idle")
       return
     }
 
-    toast({ title: "Resume saved successfully!" })
+    setSaveStatus("saved")
+    toast({ title: "✓ Saved successfully!" })
+    
+    setTimeout(() => setSaveStatus("idle"), 2000)
+  }
+
+  const handleExport = async () => {
+    if (creditsRemaining !== -1 && creditsRemaining <= 0) {
+      toast({
+        title: "No credits remaining",
+        description: "Upgrade your plan to export resumes",
+        variant: "destructive",
+      })
+      return
+    }
+
+    setExporting(true)
+    const result = await exportResume(resume.id, userId)
+    setExporting(false)
+
+    if (!result.success) {
+      toast({ title: "Export failed", description: result.error, variant: "destructive" })
+      return
+    }
+
+    toast({ title: "✓ Resume exported! (1 credit used)" })
+    
+    // Trigger download
+    const link = document.createElement("a")
+    link.href = result.pdfUrl
+    link.download = `${resume.title}.pdf`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    
+    // Refresh to update credits
+    router.refresh()
   }
 
   const addSection = (type: ResumeSection["type"]) => {
@@ -80,7 +127,11 @@ export function ResumeEditor({ resume, isMobile = false }: { resume: any; isMobi
             </Button>
             <Button size="sm" onClick={handleSave} disabled={saving}>
               <Save className="h-4 w-4 mr-2" />
-              {saving ? "..." : "Save"}
+              {saveStatus === "saving" ? "Saving..." : saveStatus === "saved" ? "Saved!" : "Save"}
+            </Button>
+            <Button size="sm" variant="outline" onClick={handleExport} disabled={exporting}>
+              <Download className="h-4 w-4 mr-2" />
+              {exporting ? "Exporting..." : "Export"}
             </Button>
           </div>
         </div>
@@ -118,9 +169,10 @@ export function ResumeEditor({ resume, isMobile = false }: { resume: any; isMobi
                   <Label className="text-sm">Phone *</Label>
                   <Input
                     value={personalInfo.phone || ""}
-                    onChange={(e) => setPersonalInfo({ ...personalInfo, phone: e.target.value })}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, phone: formatPhoneNumber(e.target.value) })}
                     placeholder="(555) 123-4567"
                     className="mt-1"
+                    maxLength={14}
                   />
                 </div>
                 <div>
@@ -216,7 +268,11 @@ export function ResumeEditor({ resume, isMobile = false }: { resume: any; isMobi
           <div className="flex gap-2">
             <Button onClick={handleSave} disabled={saving}>
               <Save className="h-4 w-4 mr-2" />
-              {saving ? "Saving..." : "Save"}
+              {saveStatus === "saving" ? "Saving..." : saveStatus === "saved" ? "Saved!" : "Save"}
+            </Button>
+            <Button variant="outline" onClick={handleExport} disabled={exporting}>
+              <Download className="h-4 w-4 mr-2" />
+              {exporting ? "Exporting..." : "Export PDF (1 credit)"}
             </Button>
           </div>
         </div>
@@ -248,8 +304,9 @@ export function ResumeEditor({ resume, isMobile = false }: { resume: any; isMobi
               <Label>Phone *</Label>
               <Input
                 value={personalInfo.phone || ""}
-                onChange={(e) => setPersonalInfo({ ...personalInfo, phone: e.target.value })}
+                onChange={(e) => setPersonalInfo({ ...personalInfo, phone: formatPhoneNumber(e.target.value) })}
                 placeholder="(555) 123-4567"
+                maxLength={14}
               />
             </div>
             <div>

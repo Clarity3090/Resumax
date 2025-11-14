@@ -242,9 +242,11 @@ async function generatePDF(content: string, originalFileName: string) {
   const blob = new Blob([pdfBuffer], { type: "application/pdf" })
 
   const fileName = originalFileName.replace(/\.[^/.]+$/, "") + "-optimized.pdf"
+  
   const uploadedBlob = await put(fileName, blob, {
     access: "public",
     contentType: "application/pdf",
+    addRandomSuffix: true, // Prevents caching issues on mobile
   })
 
   return uploadedBlob

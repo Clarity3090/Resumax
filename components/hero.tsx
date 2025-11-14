@@ -15,11 +15,11 @@ export function Hero() {
             Resumax
           </h1>
 
-          <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mb-3 sm:mb-4 animate-fadeInUp">
-            Land Your Dream Job Faster
+          <p className="text-sm sm:text-base text-muted-foreground mb-2">
+            /ˈreɪzjuːmæks/ (ray-zoo-max)
           </p>
 
-          <p className="mt-4 sm:mt-6 text-base sm:text-lg leading-7 sm:leading-8 text-muted-foreground animate-fadeInUp max-w-2xl mx-auto px-4">
+          <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mb-3 sm:mb-4 animate-fadeInUp max-w-2xl mx-auto px-4">
             Beat applicant tracking systems with AI-powered resume optimization. Get instant feedback, keyword
             suggestions, and actionable improvements that help you stand out.
           </p>
@@ -45,8 +45,8 @@ export function Hero() {
           </div>
 
           <div className="mt-10 sm:mt-12 grid grid-cols-3 gap-4 sm:gap-6 animate-fadeInUp px-4">
-            <div className="flex items-center gap-1 flex-col">
-              <div className="flex items-center gap-0.5 text-yellow-500 mb-1">
+            <div className="flex flex-col items-center gap-1">
+              <div className="flex items-center gap-0.5 text-yellow-500 h-5 sm:h-7 mb-1">
                 <Star className="h-3 w-3 sm:h-4 sm:w-4 fill-current" />
                 <Star className="h-3 w-3 sm:h-4 sm:w-4 fill-current" />
                 <Star className="h-3 w-3 sm:h-4 sm:w-4 fill-current" />
