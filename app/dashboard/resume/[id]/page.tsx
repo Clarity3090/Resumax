@@ -1,14 +1,9 @@
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { DashboardHeader } from "@/components/dashboard/dashboard-header"
-import { ResumeAnalysisView } from "@/components/dashboard/resume-analysis-view"
+import { ResumeEditor } from "@/components/dashboard/resume-editor"
 
-export default async function ResumeDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>
-}) {
-  const { id } = await params
+export default async function ResumeEditorPage({ params }: { params: { id: string } }) {
   const supabase = await createClient()
 
   const {
@@ -19,21 +14,42 @@ export default async function ResumeDetailPage({
     redirect("/auth/login")
   }
 
-  const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single()
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .single()
 
-  const { data: resume } = await supabase.from("resumes").select("*").eq("id", id).eq("user_id", user.id).single()
+  if (profileError) {
+    console.error("[RM] ResumeEditorPage: Error fetching profile:", profileError)
+    redirect("/dashboard")
+  }
+
+  const { data: resume, error: resumeError } = await supabase
+    .from("created_resumes")
+    .select("*")
+    .eq("id", params.id)
+    .eq("user_id", user.id)
+    .single()
+
+  if (resumeError) {
+    console.error("[RM] ResumeEditorPage: Error fetching resume:", {
+      error: resumeError,
+      resumeId: params.id,
+      userId: user.id,
+    })
+    redirect("/dashboard/creator")
+  }
 
   if (!resume) {
-    redirect("/dashboard")
+    console.warn("[RM] ResumeEditorPage: Resume not found:", params.id)
+    redirect("/dashboard/creator")
   }
 
   return (
     <div className="min-h-screen bg-background">
       <DashboardHeader user={{ email: user.email!, full_name: profile?.full_name }} />
-
-      <main className="mx-auto max-w-7xl px-6 py-8">
-        <ResumeAnalysisView resume={resume} />
-      </main>
+      <ResumeEditor resume={resume} />
     </div>
   )
 }
