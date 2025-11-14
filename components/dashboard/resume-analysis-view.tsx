@@ -1,11 +1,11 @@
 "use client"
 
-import { TrendingUp, AlertCircle, Tag, Lightbulb, LinkedinIcon, Mail, Download, Wand2, Briefcase } from "lucide-react"
+import { TrendingUp, AlertCircle, Tag, Lightbulb, LinkedinIcon, Mail, Download, Wand2, Briefcase } from 'lucide-react'
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
 import { fixResume } from "@/app/actions/fix-resume"
-import { useRouter } from "next/navigation"
+import { useRouter } from 'next/navigation'
 import { TemplateViewer } from "@/components/dashboard/template-viewer"
 import { getTemplatesForJob } from "@/lib/resume-templates"
 
@@ -127,26 +127,6 @@ export function ResumeAnalysisView({ resume }: ResumeAnalysisViewProps) {
               className="w-full h-[600px] rounded border-0"
               title="Resume PDF"
             />
-            {improvements.length > 0 && (
-              <div className="absolute inset-0 pointer-events-none">
-                {improvements.slice(0, 6).map((_, index) => {
-                  const top = 12 + index * 14
-                  const height = 10
-
-                  return (
-                    <div
-                      key={index}
-                      className="absolute left-0 right-0 bg-yellow-400/30 border-l-4 border-yellow-500 animate-pulse"
-                      style={{
-                        top: `${top}%`,
-                        height: `${height}%`,
-                        animationDelay: `${index * 0.2}s`,
-                      }}
-                    />
-                  )
-                })}
-              </div>
-            )}
           </div>
           <p className="mt-3 text-xs text-muted-foreground text-center">
             Yellow highlights indicate areas needing improvement

@@ -2,8 +2,9 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Upload, FileText, X, Sparkles, Download } from "lucide-react"
+import { Upload, FileText, X, Sparkles, Download } from 'lucide-react'
 import Link from "next/link"
+import { useRouter } from 'next/navigation'
 import { analyzeCoverLetter, fixCoverLetter } from "@/app/actions/cover-letter"
 import { useToast } from "@/hooks/use-toast"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -22,6 +23,7 @@ export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUpl
   const [analysis, setAnalysis] = useState<any>(null)
   const [fixedText, setFixedText] = useState<string | null>(null)
   const { toast } = useToast()
+  const router = useRouter()
 
   const isPremium = subscriptionTier?.toLowerCase() === "premium"
 
@@ -60,18 +62,23 @@ export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUpl
     }
 
     setIsAnalyzing(true)
+    router.push("/dashboard/analyzing-cover-letter")
+    
     try {
       const text = await extractTextFromFile(file)
       const result = await analyzeCoverLetter(userId, text, jobTitle || undefined)
 
       if (result.error) {
         toast({ title: "Analysis failed", description: result.error, variant: "destructive" })
+        router.push("/dashboard")
       } else {
         setAnalysis(result.data)
         toast({ title: "Analysis complete!" })
+        router.push("/dashboard")
       }
     } catch (error) {
       toast({ title: "Failed to analyze cover letter", variant: "destructive" })
+      router.push("/dashboard")
     } finally {
       setIsAnalyzing(false)
     }
@@ -85,18 +92,23 @@ export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUpl
     }
 
     setIsAnalyzing(true)
+    router.push("/dashboard/analyzing-cover-letter")
+    
     try {
       const text = await extractTextFromFile(file)
       const result = await fixCoverLetter(userId, text, jobTitle || undefined)
 
       if (result.error) {
         toast({ title: "Fix failed", description: result.error, variant: "destructive" })
+        router.push("/dashboard")
       } else {
         setFixedText(result.data?.fixedText || null)
         toast({ title: "Cover letter optimized!" })
+        router.push("/dashboard")
       }
     } catch (error) {
       toast({ title: "Failed to fix cover letter", variant: "destructive" })
+      router.push("/dashboard")
     } finally {
       setIsAnalyzing(false)
     }

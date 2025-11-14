@@ -45,7 +45,7 @@ export function Hero() {
           </div>
 
           <div className="mt-12 grid grid-cols-3 gap-6 animate-fadeInUp">
-            <div className="flex flex-col items-center gap-1">
+            <div className="flex items-center gap-1 flex-col">
               <div className="flex items-center gap-0.5 text-yellow-500 mb-1">
                 <Star className="h-4 w-4 fill-current" />
                 <Star className="h-4 w-4 fill-current" />

@@ -1,22 +1,36 @@
 {
   "name": "Resumax - AI Resume Optimizer",
   "short_name": "Resumax",
-  "description": "AI-powered resume optimization that helps you pass ATS systems and land more interviews",
+  "description": "AI-powered resume optimization that helps you pass ATS systems and land more interviews at top tech companies",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2563eb",
   "icons": [
     {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "/icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     },
     {
       "src": "/apple-icon.png",
       "sizes": "180x180",
       "type": "image/png"
+    }
+  ],
+  "categories": ["productivity", "business", "utilities"],
+  "screenshots": [
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "label": "Resumax Dashboard"
     }
   ]
 }
