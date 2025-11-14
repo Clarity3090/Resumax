@@ -1,4 +1,15 @@
+import type { Metadata } from "next"
 import Link from "next/link"
+
+export const metadata: Metadata = {
+  title: "Privacy Policy - How We Protect Your Data",
+  description: "Learn how Resumax collects, uses, and protects your personal information. Our privacy policy explains our data practices and your privacy rights.",
+  openGraph: {
+    title: "Resumax Privacy Policy",
+    description: "Learn how we protect your personal information and resume data.",
+    url: "https://resumax.xyz/privacy",
+  },
+}
 
 export default function PrivacyPage() {
   return (

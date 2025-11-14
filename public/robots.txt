@@ -1,0 +1,13 @@
+# Allow all crawlers
+User-agent: *
+Allow: /
+
+# Disallow dashboard and user-specific pages
+Disallow: /dashboard/
+Disallow: /api/
+
+# Disallow auth callback
+Disallow: /auth/callback
+
+# Sitemap location
+Sitemap: https://resumax.xyz/sitemap.xml

@@ -1,4 +1,15 @@
+import type { Metadata } from "next"
 import Link from "next/link"
+
+export const metadata: Metadata = {
+  title: "Terms of Service - Resumax Legal Agreement",
+  description: "Read Resumax's Terms of Service to understand your rights and responsibilities when using our AI-powered resume optimization platform.",
+  openGraph: {
+    title: "Resumax Terms of Service",
+    description: "Legal terms and conditions for using Resumax resume optimization services.",
+    url: "https://resumax.xyz/terms",
+  },
+}
 
 export default function TermsPage() {
   return (
