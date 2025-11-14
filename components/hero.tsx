@@ -2,9 +2,23 @@
 
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Star, Users, TrendingUp } from 'lucide-react'
+import { ArrowRight, Star, Users, TrendingUp, Volume2 } from 'lucide-react'
+import { useState } from 'react'
 
 export function Hero() {
+  const [isPlaying, setIsPlaying] = useState(false)
+
+  const playPronunciation = () => {
+    if ('speechSynthesis' in window) {
+      setIsPlaying(true)
+      const utterance = new SpeechSynthesisUtterance('ray-zoo-max')
+      utterance.rate = 0.8
+      utterance.pitch = 1
+      utterance.onend = () => setIsPlaying(false)
+      window.speechSynthesis.speak(utterance)
+    }
+  }
+
   return (
     <section className="relative overflow-hidden bg-background">
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:24px_24px]" />
@@ -15,9 +29,19 @@ export function Hero() {
             Resumax
           </h1>
 
-          <p className="text-sm sm:text-base text-muted-foreground mb-2">
-            /ˈreɪzjuːmæks/ (ray-zoo-max)
-          </p>
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <p className="text-sm sm:text-base text-muted-foreground">
+              /ˈreɪzjuːmæks/ (ray-zoo-max)
+            </p>
+            <button
+              onClick={playPronunciation}
+              disabled={isPlaying}
+              className="p-1.5 rounded-full hover:bg-accent/20 transition-all duration-200 hover:scale-110 disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Play pronunciation"
+            >
+              <Volume2 className={`h-4 w-4 text-primary ${isPlaying ? 'animate-pulse' : ''}`} />
+            </button>
+          </div>
 
           <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-foreground mb-3 sm:mb-4 animate-fadeInUp max-w-2xl mx-auto px-4">
             Beat applicant tracking systems with AI-powered resume optimization. Get instant feedback, keyword
@@ -25,13 +49,13 @@ export function Hero() {
           </p>
 
           <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 animate-fadeInUp px-4">
-            <Button size="lg" className="gap-2 h-12 sm:h-14 px-6 sm:px-8 text-base sm:text-lg w-full sm:w-auto" asChild>
+            <Button size="lg" className="gap-2 h-12 sm:h-14 px-6 sm:px-8 text-base sm:text-lg w-full sm:w-auto transition-all duration-300 hover:scale-105 hover:shadow-lg" asChild>
               <Link href="/auth/signup">
                 Get Started Free
-                <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
+                <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" className="h-12 sm:h-14 px-6 sm:px-8 text-base sm:text-lg bg-transparent w-full sm:w-auto" asChild>
+            <Button size="lg" variant="outline" className="h-12 sm:h-14 px-6 sm:px-8 text-base sm:text-lg bg-transparent w-full sm:w-auto transition-all duration-300 hover:scale-105 hover:bg-accent/10" asChild>
               <a
                 href="#pricing"
                 onClick={(e) => {

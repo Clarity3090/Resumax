@@ -91,12 +91,14 @@ export function ResumeEditor({ resume, isMobile = false, userId, creditsRemainin
   }
 
   const addSection = (type: ResumeSection["type"]) => {
+    const supportsMultipleItems = ["experience", "education", "projects", "volunteer", "certifications", "awards"].includes(type)
+    
     const newSection: ResumeSection = {
       id: Date.now().toString(),
       type,
       title: getTitleForType(type),
       content: getDefaultContent(type),
-      items: type === "experience" || type === "education" || type === "projects" || type === "volunteer" || type === "certifications" || type === "awards" ? [] : undefined, // Initialize items array for multi-item sections
+      items: supportsMultipleItems ? [{ ...getDefaultContent(type), id: Date.now().toString() }] : undefined,
     }
     setSections([...sections, newSection])
     setEditingSection(newSection.id)

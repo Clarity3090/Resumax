@@ -138,6 +138,34 @@ body {
   font-feature-settings: "rlig" 1, "calt" 1;
 }
 
+/* Enhanced global button hover animations */
+button, .btn, [role="button"] {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:hover:not(:disabled), .btn:hover:not(:disabled), [role="button"]:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled), .btn:active:not(:disabled), [role="button"]:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Smooth link hover effects */
+a {
+  transition: color 0.2s ease-in-out, transform 0.2s ease-in-out;
+}
+
+/* Card hover effects for dashboard */
+.card-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.2);
+}
+
 /* Smooth animations with proper timing - increased duration for smoother feel */
 @keyframes fadeInUp {
   from {
