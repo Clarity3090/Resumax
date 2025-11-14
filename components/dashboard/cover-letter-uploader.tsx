@@ -42,16 +42,47 @@ export function CoverLetterUploader({ userId, subscriptionTier }: CoverLetterUpl
   }
 
   async function extractTextFromFile(file: File): Promise<string> {
+    console.log("[RM] Extracting text from file type:", file.type)
+    
+    if (file.type === "application/pdf") {
+      // For PDFs, use blob storage and server-side extraction
+      return extractPDFText(file)
+    }
+    
+    // For text files, read directly
     return new Promise((resolve, reject) => {
       const reader = new FileReader()
       reader.onload = (e) => {
         const text = e.target?.result as string
-        // Basic text extraction - for PDFs this might need more sophisticated parsing
         resolve(text)
       }
       reader.onerror = reject
       reader.readAsText(file)
     })
+  }
+
+  async function extractPDFText(file: File): Promise<string> {
+    try {
+      // Upload to blob storage temporarily
+      const formData = new FormData()
+      formData.append("file", file)
+      
+      const response = await fetch("/api/extract-pdf", {
+        method: "POST",
+        body: formData,
+      })
+      
+      if (!response.ok) {
+        throw new Error("Failed to extract PDF text")
+      }
+      
+      const data = await response.json()
+      console.log("[RM] Extracted PDF text length:", data.text?.length)
+      return data.text || ""
+    } catch (error) {
+      console.error("[RM] PDF extraction error:", error)
+      throw new Error("Failed to extract text from PDF. Please try a text file instead.")
+    }
   }
 
   async function handleReview() {

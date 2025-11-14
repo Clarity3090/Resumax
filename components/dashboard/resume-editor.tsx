@@ -6,25 +6,27 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card } from "@/components/ui/card"
-import { Plus, Pencil, Trash2, Save, ArrowLeft } from "lucide-react"
+import { Plus, Pencil, Trash2, Save, ArrowLeft } from 'lucide-react'
 import { updateResume } from "@/app/actions/created-resume"
-import { useRouter } from "next/navigation"
+import { useRouter } from 'next/navigation'
 import { useToast } from "@/hooks/use-toast"
 import { ResumePDFPreview } from "./resume-pdf-preview"
 import Link from "next/link"
 
 interface ResumeSection {
   id: string
-  type: "experience" | "education" | "skills" | "projects" | "custom"
+  type: "experience" | "education" | "skills" | "projects" | "certifications" | "languages" | "volunteer" | "awards" | "custom"
   title: string
   content: any
+  items?: any[] // Added items array for multiple entries
 }
 
-export function ResumeEditor({ resume }: { resume: any }) {
+export function ResumeEditor({ resume, isMobile = false }: { resume: any; isMobile?: boolean }) {
   const [personalInfo, setPersonalInfo] = useState(resume.personal_info || {})
   const [sections, setSections] = useState<ResumeSection[]>(resume.sections || [])
   const [editingSection, setEditingSection] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [showPreview, setShowPreview] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
 
@@ -45,8 +47,9 @@ export function ResumeEditor({ resume }: { resume: any }) {
     const newSection: ResumeSection = {
       id: Date.now().toString(),
       type,
-      title: type.charAt(0).toUpperCase() + type.slice(1),
+      title: getTitleForType(type),
       content: getDefaultContent(type),
+      items: type === "experience" || type === "education" || type === "projects" || type === "volunteer" || type === "certifications" || type === "awards" ? [] : undefined, // Initialize items array for multi-item sections
     }
     setSections([...sections, newSection])
     setEditingSection(newSection.id)
@@ -58,6 +61,145 @@ export function ResumeEditor({ resume }: { resume: any }) {
 
   const deleteSection = (id: string) => {
     setSections(sections.filter((s) => s.id !== id))
+  }
+
+  if (isMobile) {
+    return (
+      <div className="min-h-screen">
+        {/* Mobile Header */}
+        <div className="sticky top-0 z-50 bg-background border-b p-4 flex items-center justify-between">
+          <Link href="/dashboard/creator">
+            <Button variant="ghost" size="sm">
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Back
+            </Button>
+          </Link>
+          <div className="flex gap-2">
+            <Button variant="outline" size="sm" onClick={() => setShowPreview(!showPreview)}>
+              {showPreview ? "Edit" : "Preview"}
+            </Button>
+            <Button size="sm" onClick={handleSave} disabled={saving}>
+              <Save className="h-4 w-4 mr-2" />
+              {saving ? "..." : "Save"}
+            </Button>
+          </div>
+        </div>
+
+        {showPreview ? (
+          <div className="p-4 bg-muted/20">
+            <ResumePDFPreview personalInfo={personalInfo} sections={sections} resumeTitle={resume.title} />
+          </div>
+        ) : (
+          <div className="p-4 space-y-4">
+            {/* Personal Info */}
+            <Card className="p-4">
+              <h2 className="text-lg font-semibold mb-4">Personal Information</h2>
+              <div className="space-y-3">
+                <div>
+                  <Label className="text-sm">Full Name *</Label>
+                  <Input
+                    value={personalInfo.fullName || ""}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, fullName: e.target.value })}
+                    placeholder="John Doe"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-sm">Email *</Label>
+                  <Input
+                    type="email"
+                    value={personalInfo.email || ""}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, email: e.target.value })}
+                    placeholder="john@example.com"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-sm">Phone *</Label>
+                  <Input
+                    value={personalInfo.phone || ""}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, phone: e.target.value })}
+                    placeholder="(555) 123-4567"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-sm">Location</Label>
+                  <Input
+                    value={personalInfo.location || ""}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, location: e.target.value })}
+                    placeholder="New York, NY"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-sm">LinkedIn</Label>
+                  <Input
+                    value={personalInfo.linkedin || ""}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, linkedin: e.target.value })}
+                    placeholder="linkedin.com/in/johndoe"
+                    className="mt-1"
+                  />
+                </div>
+              </div>
+            </Card>
+
+            {/* Sections */}
+            {sections.map((section) => (
+              <SectionEditor
+                key={section.id}
+                section={section}
+                isEditing={editingSection === section.id}
+                onEdit={() => setEditingSection(section.id)}
+                onUpdate={(updates) => updateSection(section.id, updates)}
+                onDelete={() => deleteSection(section.id)}
+                onClose={() => setEditingSection(null)}
+                isMobile={true}
+              />
+            ))}
+
+            {/* Add Section */}
+            <Card className="p-4">
+              <h3 className="font-semibold mb-3 text-sm">Add Section</h3>
+              <div className="grid grid-cols-2 gap-2">
+                <Button variant="outline" size="sm" onClick={() => addSection("experience")} className="text-xs h-9">
+                  <Plus className="h-3 w-3 mr-1" />
+                  Experience
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => addSection("education")} className="text-xs h-9">
+                  <Plus className="h-3 w-3 mr-1" />
+                  Education
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => addSection("skills")} className="text-xs h-9">
+                  <Plus className="h-3 w-3 mr-1" />
+                  Skills
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => addSection("projects")} className="text-xs h-9">
+                  <Plus className="h-3 w-3 mr-1" />
+                  Projects
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => addSection("certifications")} className="text-xs h-9">
+                  <Plus className="h-3 w-3 mr-1" />
+                  Certifications
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => addSection("languages")} className="text-xs h-9">
+                  <Plus className="h-3 w-3 mr-1" />
+                  Languages
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => addSection("volunteer")} className="text-xs h-9">
+                  <Plus className="h-3 w-3 mr-1" />
+                  Volunteer
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => addSection("awards")} className="text-xs h-9">
+                  <Plus className="h-3 w-3 mr-1" />
+                  Awards
+                </Button>
+              </div>
+            </Card>
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
@@ -162,6 +304,22 @@ export function ResumeEditor({ resume }: { resume: any }) {
               <Plus className="h-4 w-4 mr-2" />
               Projects
             </Button>
+            <Button variant="outline" size="sm" onClick={() => addSection("certifications")}>
+              <Plus className="h-4 w-4 mr-2" />
+              Certifications
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => addSection("languages")}>
+              <Plus className="h-4 w-4 mr-2" />
+              Languages
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => addSection("volunteer")}>
+              <Plus className="h-4 w-4 mr-2" />
+              Volunteer
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => addSection("awards")}>
+              <Plus className="h-4 w-4 mr-2" />
+              Awards
+            </Button>
           </div>
         </Card>
       </div>
@@ -181,6 +339,7 @@ function SectionEditor({
   onUpdate,
   onDelete,
   onClose,
+  isMobile = false,
 }: {
   section: ResumeSection
   isEditing: boolean
@@ -188,23 +347,47 @@ function SectionEditor({
   onUpdate: (updates: Partial<ResumeSection>) => void
   onDelete: () => void
   onClose: () => void
+  isMobile?: boolean
 }) {
   const [localContent, setLocalContent] = useState(section.content)
+  const [localItems, setLocalItems] = useState(section.items || []) // Added state for items
 
   useEffect(() => {
     setLocalContent(section.content)
-  }, [section.content, isEditing])
+    setLocalItems(section.items || [])
+  }, [section.content, section.items, isEditing])
 
   const handleContentChange = (newContent: any) => {
     setLocalContent(newContent)
     onUpdate({ content: newContent })
   }
 
+  const handleAddItem = () => {
+    const newItem = getDefaultContent(section.type)
+    const updatedItems = [...localItems, { ...newItem, id: Date.now().toString() }]
+    setLocalItems(updatedItems)
+    onUpdate({ items: updatedItems })
+  }
+
+  const handleUpdateItem = (index: number, updates: any) => {
+    const updatedItems = localItems.map((item, i) => (i === index ? { ...item, ...updates } : item))
+    setLocalItems(updatedItems)
+    onUpdate({ items: updatedItems })
+  }
+
+  const handleDeleteItem = (index: number) => {
+    const updatedItems = localItems.filter((_, i) => i !== index)
+    setLocalItems(updatedItems)
+    onUpdate({ items: updatedItems })
+  }
+
+  const supportsMultipleItems = ["experience", "education", "projects", "volunteer", "certifications", "awards"].includes(section.type)
+
   if (!isEditing) {
     return (
-      <Card className="p-6">
+      <Card className={isMobile ? "p-4" : "p-6"}>
         <div className="flex items-center justify-between">
-          <h3 className="font-semibold text-lg">{section.title}</h3>
+          <h3 className={`font-semibold ${isMobile ? "text-base" : "text-lg"}`}>{section.title}</h3>
           <div className="flex gap-2">
             <Button variant="ghost" size="sm" onClick={onEdit}>
               <Pencil className="h-4 w-4" />
@@ -215,25 +398,18 @@ function SectionEditor({
           </div>
         </div>
         <div className="mt-2 text-sm text-muted-foreground">
-          {section.type === "experience" && localContent.title && (
-            <p>
-              {localContent.title} at {localContent.company}
-            </p>
-          )}
-          {section.type === "education" && localContent.degree && (
-            <p>
-              {localContent.degree} in {localContent.major}
-            </p>
+          {supportsMultipleItems && localItems.length > 0 && (
+            <p>{localItems.length} {localItems.length === 1 ? 'entry' : 'entries'}</p>
           )}
           {section.type === "skills" && localContent.skills && <p>{localContent.skills.slice(0, 50)}...</p>}
-          {section.type === "projects" && localContent.name && <p>{localContent.name}</p>}
+          {section.type === "languages" && localContent.languages && <p>{localContent.languages.slice(0, 50)}...</p>}
         </div>
       </Card>
     )
   }
 
   return (
-    <Card className="p-6">
+    <Card className={isMobile ? "p-4" : "p-6"}>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <Input
@@ -246,10 +422,35 @@ function SectionEditor({
           </Button>
         </div>
 
-        {section.type === "experience" && <ExperienceEditor content={localContent} onChange={handleContentChange} />}
-        {section.type === "education" && <EducationEditor content={localContent} onChange={handleContentChange} />}
-        {section.type === "skills" && <SkillsEditor content={localContent} onChange={handleContentChange} />}
-        {section.type === "projects" && <ProjectsEditor content={localContent} onChange={handleContentChange} />}
+        {supportsMultipleItems ? (
+          <div className="space-y-4">
+            {localItems.map((item, index) => (
+              <Card key={item.id || index} className="p-4 bg-secondary/30">
+                <div className="flex items-start justify-between mb-3">
+                  <h4 className="font-medium">Entry #{index + 1}</h4>
+                  <Button variant="ghost" size="sm" onClick={() => handleDeleteItem(index)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+                {section.type === "experience" && <ExperienceEditor content={item} onChange={(updates) => handleUpdateItem(index, updates)} />}
+                {section.type === "education" && <EducationEditor content={item} onChange={(updates) => handleUpdateItem(index, updates)} />}
+                {section.type === "projects" && <ProjectsEditor content={item} onChange={(updates) => handleUpdateItem(index, updates)} />}
+                {section.type === "volunteer" && <VolunteerEditor content={item} onChange={(updates) => handleUpdateItem(index, updates)} />}
+                {section.type === "certifications" && <CertificationsEditor content={item} onChange={(updates) => handleUpdateItem(index, updates)} />}
+                {section.type === "awards" && <AwardsEditor content={item} onChange={(updates) => handleUpdateItem(index, updates)} />}
+              </Card>
+            ))}
+            <Button variant="outline" size="sm" onClick={handleAddItem} className="w-full">
+              <Plus className="h-4 w-4 mr-2" />
+              Add Another {section.title.slice(0, -1)}
+            </Button>
+          </div>
+        ) : (
+          <>
+            {section.type === "skills" && <SkillsEditor content={localContent} onChange={handleContentChange} />}
+            {section.type === "languages" && <LanguagesEditor content={localContent} onChange={handleContentChange} />}
+          </>
+        )}
       </div>
     </Card>
   )
@@ -384,6 +585,163 @@ function ProjectsEditor({ content, onChange }: { content: any; onChange: (conten
   )
 }
 
+function VolunteerEditor({ content, onChange }: { content: any; onChange: (content: any) => void }) {
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label>Role</Label>
+          <Input
+            value={content.role || ""}
+            onChange={(e) => onChange({ ...content, role: e.target.value })}
+            placeholder="Volunteer Coordinator"
+          />
+        </div>
+        <div>
+          <Label>Organization</Label>
+          <Input
+            value={content.organization || ""}
+            onChange={(e) => onChange({ ...content, organization: e.target.value })}
+            placeholder="Local Food Bank"
+          />
+        </div>
+        <div>
+          <Label>Start Date</Label>
+          <Input
+            value={content.startDate || ""}
+            onChange={(e) => onChange({ ...content, startDate: e.target.value })}
+            placeholder="Jan 2022"
+          />
+        </div>
+        <div>
+          <Label>End Date</Label>
+          <Input
+            value={content.endDate || ""}
+            onChange={(e) => onChange({ ...content, endDate: e.target.value })}
+            placeholder="Present"
+          />
+        </div>
+      </div>
+      <div>
+        <Label>Description (one bullet per line)</Label>
+        <Textarea
+          value={content.description || ""}
+          onChange={(e) => onChange({ ...content, description: e.target.value })}
+          placeholder="- Organized community food drives&#10;- Coordinated 50+ volunteers"
+          rows={4}
+        />
+      </div>
+    </div>
+  )
+}
+
+function CertificationsEditor({ content, onChange }: { content: any; onChange: (content: any) => void }) {
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label>Certification Name</Label>
+          <Input
+            value={content.name || ""}
+            onChange={(e) => onChange({ ...content, name: e.target.value })}
+            placeholder="AWS Certified Solutions Architect"
+          />
+        </div>
+        <div>
+          <Label>Issuing Organization</Label>
+          <Input
+            value={content.issuer || ""}
+            onChange={(e) => onChange({ ...content, issuer: e.target.value })}
+            placeholder="Amazon Web Services"
+          />
+        </div>
+        <div>
+          <Label>Date Obtained</Label>
+          <Input
+            value={content.date || ""}
+            onChange={(e) => onChange({ ...content, date: e.target.value })}
+            placeholder="May 2023"
+          />
+        </div>
+        <div>
+          <Label>Expiration (if applicable)</Label>
+          <Input
+            value={content.expiration || ""}
+            onChange={(e) => onChange({ ...content, expiration: e.target.value })}
+            placeholder="May 2026"
+          />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function LanguagesEditor({ content, onChange }: { content: any; onChange: (content: any) => void }) {
+  return (
+    <div className="space-y-2">
+      <Label>Languages (format: Language - Proficiency Level, one per line)</Label>
+      <Textarea
+        value={content.languages || ""}
+        onChange={(e) => onChange({ ...content, languages: e.target.value })}
+        placeholder="English - Native&#10;Spanish - Professional Working Proficiency&#10;French - Conversational"
+        rows={6}
+      />
+      <p className="text-xs text-muted-foreground">
+        Example proficiency levels: Native, Fluent, Professional Working Proficiency, Conversational, Basic
+      </p>
+    </div>
+  )
+}
+
+function AwardsEditor({ content, onChange }: { content: any; onChange: (content: any) => void }) {
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label>Award Name</Label>
+          <Input
+            value={content.name || ""}
+            onChange={(e) => onChange({ ...content, name: e.target.value })}
+            placeholder="Employee of the Year"
+          />
+        </div>
+        <div>
+          <Label>Date Received</Label>
+          <Input
+            value={content.date || ""}
+            onChange={(e) => onChange({ ...content, date: e.target.value })}
+            placeholder="December 2023"
+          />
+        </div>
+      </div>
+      <div>
+        <Label>Description</Label>
+        <Textarea
+          value={content.description || ""}
+          onChange={(e) => onChange({ ...content, description: e.target.value })}
+          placeholder="Recognized for exceptional performance and leadership..."
+          rows={3}
+        />
+      </div>
+    </div>
+  )
+}
+
+function getTitleForType(type: ResumeSection["type"]): string {
+  const titles: Record<string, string> = {
+    experience: "Work Experience",
+    education: "Education",
+    skills: "Skills",
+    projects: "Projects",
+    certifications: "Certifications",
+    languages: "Languages",
+    volunteer: "Volunteer Experience",
+    awards: "Awards & Achievements",
+    custom: "Custom Section"
+  }
+  return titles[type] || "Custom Section"
+}
+
 function getDefaultContent(type: ResumeSection["type"]) {
   switch (type) {
     case "experience":
@@ -393,7 +751,15 @@ function getDefaultContent(type: ResumeSection["type"]) {
     case "skills":
       return { skills: "" }
     case "projects":
-      return { name: "", description: "" }
+      return { name: "", description: "", technologies: "" }
+    case "volunteer":
+      return { role: "", organization: "", startDate: "", endDate: "", description: "" }
+    case "certifications":
+      return { name: "", issuer: "", date: "", expiration: "" }
+    case "languages":
+      return { languages: "" }
+    case "awards":
+      return { name: "", date: "", description: "" }
     default:
       return {}
   }

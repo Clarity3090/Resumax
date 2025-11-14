@@ -42,7 +42,12 @@ export default async function ResumeEditorPage({ params }: { params: Promise<{ i
   return (
     <div className="min-h-screen bg-background">
       <DashboardHeader user={{ email: user.email!, full_name: profile?.full_name }} />
-      <ResumeEditor resume={resume} />
+      <div className="lg:hidden">
+        <ResumeEditor resume={resume} isMobile={true} />
+      </div>
+      <div className="hidden lg:block">
+        <ResumeEditor resume={resume} isMobile={false} />
+      </div>
     </div>
   )
 }
