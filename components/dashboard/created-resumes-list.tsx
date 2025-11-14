@@ -51,7 +51,6 @@ export function CreatedResumesList({ resumes }: { resumes: CreatedResume[] }) {
     toast({ title: "Resume created successfully!" })
     setOpen(false)
     setTitle("")
-    console.log("[RM] Navigating to editor:", result.data.id)
     router.replace(`/dashboard/creator/${result.data.id}`)
   }
 
@@ -114,9 +113,7 @@ export function CreatedResumesList({ resumes }: { resumes: CreatedResume[] }) {
         </Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {resumes.map((resume) => {
-            console.log("[RM] Rendering resume card for:", resume.id)
-            return (
+          {resumes.map((resume) => (
             <Card key={resume.id} className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -137,6 +134,7 @@ export function CreatedResumesList({ resumes }: { resumes: CreatedResume[] }) {
                 </Button>
               </CardContent>
             </Card>
+          ))}
         </div>
       )}
     </div>
