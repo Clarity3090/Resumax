@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Check } from "lucide-react"
+import { Check, AlertCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { PRODUCTS } from "@/lib/products"
 import Checkout from "@/components/checkout"
@@ -9,9 +9,10 @@ import { useRouter } from "next/navigation"
 
 interface UpgradePricingProps {
   currentTier: string
+  stripeEnabled?: boolean
 }
 
-export function UpgradePricing({ currentTier }: UpgradePricingProps) {
+export function UpgradePricing({ currentTier, stripeEnabled = true }: UpgradePricingProps) {
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null)
   const router = useRouter()
 
@@ -34,6 +35,19 @@ export function UpgradePricing({ currentTier }: UpgradePricingProps) {
   }
 
   return (
+    <div className="space-y-8">
+      {!stripeEnabled && (
+        <div className="mx-auto max-w-2xl rounded-lg border border-yellow-300 bg-yellow-50 dark:bg-yellow-950/20 dark:border-yellow-800 p-4 flex items-start gap-3">
+          <AlertCircle className="h-5 w-5 text-yellow-600 mt-0.5 shrink-0" />
+          <div>
+            <p className="font-medium text-sm text-yellow-800 dark:text-yellow-200">Stripe payments not configured</p>
+            <p className="text-xs text-yellow-700 dark:text-yellow-300 mt-1">
+              Add <code className="bg-yellow-100 dark:bg-yellow-900 px-1 rounded">STRIPE_SECRET_KEY</code> and{" "}
+              <code className="bg-yellow-100 dark:bg-yellow-900 px-1 rounded">NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY</code> in your project settings to enable payments.
+            </p>
+          </div>
+        </div>
+      )}
     <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 lg:grid-cols-3">
       {PRODUCTS.map((product) => {
         const isCurrent = product.id === currentTier
@@ -67,8 +81,8 @@ export function UpgradePricing({ currentTier }: UpgradePricingProps) {
               <Button
                 className="mt-6"
                 variant={product.popular ? "default" : "outline"}
-                disabled={isCurrent || isDowngrade || product.id === "free"}
-                onClick={() => product.id !== "free" && setSelectedProduct(product.id)}
+                disabled={isCurrent || isDowngrade || product.id === "free" || (!stripeEnabled && product.id !== "free")}
+                onClick={() => product.id !== "free" && stripeEnabled && setSelectedProduct(product.id)}
               >
                 {isCurrent
                   ? "Current Plan"
@@ -76,7 +90,9 @@ export function UpgradePricing({ currentTier }: UpgradePricingProps) {
                     ? "Contact Support"
                     : product.id === "free"
                       ? "Free Plan"
-                      : "Upgrade Now"}
+                      : !stripeEnabled
+                        ? "Stripe Required"
+                        : "Upgrade Now"}
               </Button>
 
               <ul className="mt-8 space-y-3">
@@ -85,12 +101,8 @@ export function UpgradePricing({ currentTier }: UpgradePricingProps) {
                     <Check className="h-5 w-5 shrink-0 text-accent" />
                     <span className="text-sm text-muted-foreground">{feature}</span>
                   </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )
-      })}
+      ))}
+    </div>
     </div>
   )
 }

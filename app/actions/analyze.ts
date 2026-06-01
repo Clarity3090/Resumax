@@ -194,20 +194,67 @@ export async function analyzeResume(formData: FormData) {
 
     console.log("[RM] analyzeResume: Text validation passed, proceeding with AI analysis")
 
+    // Choose model and context window based on tier
+    const model = tier === "premium" ? "openai/gpt-4o" : "openai/gpt-4o-mini"
+    const maxTextLength = tier === "premium" ? 12000 : tier === "pro" ? 9000 : 7000
+    const resumeText = text.slice(0, maxTextLength)
+
     let prompt = ""
     if (tier === "premium") {
-      prompt = `You are an expert resume reviewer. Analyze this resume for the job: "${jobTitle}" with ${yearsExperience} years experience expected.
+      prompt = `You are a world-class resume expert and former FAANG hiring manager. Perform a deep, comprehensive analysis of this resume for the role: "${jobTitle}" expecting ${yearsExperience} years of experience.
 
-RESUME TEXT:
+RESUME:
 ---
-${text.slice(0, 10000)}
+${resumeText}
 ---
 
-Provide 4 separate scores (0-100):
-1. ATS_SCORE: How well formatted for Applicant Tracking Systems (keywords, formatting, sections)
-2. CONTENT_SCORE: Quality of writing, use of metrics, action verbs, clarity
-3. JOB_MATCH_SCORE: How well this resume matches "${jobTitle}" (skills, experience level, relevant keywords)
-4. EDUCATION_SCORE: Education relevance and presentation for this role
+Scoring rubric (be precise and strict — most resumes score 50-75, not 90+):
+- ATS_SCORE (0-100): File format compatibility, section headers, keyword density, no tables/graphics, clean formatting
+- CONTENT_SCORE (0-100): Action verbs, quantified achievements, clarity, specificity, no filler phrases  
+- JOB_MATCH_SCORE (0-100): Skills match, experience level alignment, industry keywords, role-specific accomplishments
+- EDUCATION_SCORE (0-100): Degree relevance, school prestige (if listed), relevant coursework, certifications
+
+Return ONLY valid JSON (no markdown, no explanation):
+{
+  "ats_score": NUMBER,
+  "content_score": NUMBER,
+  "job_match_score": NUMBER,
+  "education_score": NUMBER,
+  "overall_score": NUMBER,
+  "strengths": [
+    "Strength with specific reference to resume content",
+    "Strength 2", "Strength 3", "Strength 4", "Strength 5", "Strength 6"
+  ],
+  "improvements": [
+    "Actionable improvement specific to ${jobTitle} role",
+    "Improvement 2", "Improvement 3", "Improvement 4", "Improvement 5", "Improvement 6"
+  ],
+  "keywords": [
+    "Critical missing keyword for ${jobTitle}", "Keyword 2", "Keyword 3",
+    "Keyword 4", "Keyword 5", "Keyword 6", "Keyword 7", "Keyword 8",
+    "Keyword 9", "Keyword 10", "Keyword 11", "Keyword 12",
+    "Keyword 13", "Keyword 14", "Keyword 15", "Keyword 16", "Keyword 17", "Keyword 18"
+  ],
+  "templates": ["Template name for ${jobTitle}", "Template 2", "Template 3"],
+  "cover_letter_tips": ["Specific tip for ${jobTitle} cover letter", "Tip 2", "Tip 3", "Tip 4", "Tip 5"],
+  "linkedin_tips": ["LinkedIn optimization tip for ${jobTitle}", "Tip 2", "Tip 3", "Tip 4", "Tip 5"],
+  "job_match_analysis": "2-3 sentence honest analysis of fit for ${jobTitle} at ${yearsExperience} years experience level",
+  "quick_wins": ["Quick fix that takes under 5 minutes", "Quick win 2", "Quick win 3"],
+  "red_flags": ["Any resume red flags that could hurt chances", "Flag 2"]
+}`
+    } else if (tier === "pro") {
+      prompt = `You are an expert resume reviewer and ATS specialist. Analyze this resume for "${jobTitle}" (${yearsExperience} years experience expected).
+
+RESUME:
+---
+${resumeText}
+---
+
+Score precisely (most resumes score 50-75):
+- ATS_SCORE: ATS system compatibility and keyword optimization
+- CONTENT_SCORE: Writing quality, metrics usage, action verbs
+- JOB_MATCH_SCORE: How well this matches "${jobTitle}" requirements
+- EDUCATION_SCORE: Education relevance to the role
 
 Return ONLY valid JSON:
 {
@@ -215,69 +262,47 @@ Return ONLY valid JSON:
   "content_score": NUMBER,
   "job_match_score": NUMBER,
   "education_score": NUMBER,
-  "overall_score": NUMBER (average of all 4),
-  "strengths": ["Specific strength with quote from resume", "etc (6 items)"],
-  "improvements": ["Specific improvement for ${jobTitle} role", "etc (6 items)"],
-  "keywords": ["Missing keyword for ${jobTitle}", "etc (18 items)"],
-  "templates": ["Template name", "etc (3)"],
-  "cover_letter_tips": ["Tip for ${jobTitle}", "etc (5)"],
-  "linkedin_tips": ["LinkedIn tip for ${jobTitle}", "etc (5)"],
-  "job_match_analysis": "2-3 sentence explanation of how well this resume matches ${jobTitle} with ${yearsExperience} years experience"
-}`
-    } else if (tier === "pro") {
-      prompt = `Analyze this resume for "${jobTitle}" (${yearsExperience} years expected):
-
-RESUME:
----
-${text.slice(0, 8000)}
----
-
-Provide 4 scores (0-100):
-1. ATS_SCORE: ATS compatibility
-2. CONTENT_SCORE: Writing quality & metrics
-3. JOB_MATCH_SCORE: Match to "${jobTitle}"
-4. EDUCATION_SCORE: Education relevance
-
-Return ONLY JSON:
-{
-  "ats_score": NUMBER,
-  "content_score": NUMBER,
-  "job_match_score": NUMBER,
-  "education_score": NUMBER,
-  "overall_score": NUMBER (average),
-  "strengths": ["Quote from resume", "etc (5)"],
-  "improvements": ["Specific to ${jobTitle}", "etc (5)"],
-  "keywords": ["keyword", "etc (15)"],
-  "industry_tips": ["Tip for this role", "etc (5)"],
-  "job_match_analysis": "Brief explanation of job match"
+  "overall_score": NUMBER,
+  "strengths": ["Specific strength from resume", "Strength 2", "Strength 3", "Strength 4", "Strength 5"],
+  "improvements": ["Specific actionable improvement for ${jobTitle}", "Improvement 2", "Improvement 3", "Improvement 4", "Improvement 5"],
+  "keywords": ["Missing keyword", "Keyword 2", "Keyword 3", "Keyword 4", "Keyword 5", "Keyword 6", "Keyword 7", "Keyword 8", "Keyword 9", "Keyword 10", "Keyword 11", "Keyword 12", "Keyword 13", "Keyword 14", "Keyword 15"],
+  "industry_tips": ["Industry-specific tip for ${jobTitle}", "Tip 2", "Tip 3", "Tip 4", "Tip 5"],
+  "job_match_analysis": "2-sentence analysis of job fit for ${jobTitle}",
+  "quick_wins": ["Quick improvement", "Quick win 2", "Quick win 3"]
 }`
     } else {
-      prompt = `Analyze for "${jobTitle}" (${yearsExperience} yrs):
+      prompt = `You are a resume expert. Analyze this resume for "${jobTitle}" (${yearsExperience} years experience).
 
 RESUME:
 ---
-${text.slice(0, 6000)}
+${resumeText}
 ---
 
-Provide 4 scores (0-100) and brief feedback:
+Score each area (be accurate, not generous):
+- ATS_SCORE: ATS compatibility
+- CONTENT_SCORE: Writing quality and impact
+- JOB_MATCH_SCORE: Match to ${jobTitle}
+- EDUCATION_SCORE: Education relevance
+
+Return ONLY valid JSON:
 {
   "ats_score": NUMBER,
   "content_score": NUMBER,
   "job_match_score": NUMBER,
   "education_score": NUMBER,
   "overall_score": NUMBER,
-  "strengths": ["strength", "etc (4)"],
-  "improvements": ["improvement", "etc (4)"],
-  "keywords": ["keyword", "etc (10)"],
-  "job_match_analysis": "How well resume matches ${jobTitle}"
+  "strengths": ["Specific strength", "Strength 2", "Strength 3", "Strength 4"],
+  "improvements": ["Specific improvement for ${jobTitle}", "Improvement 2", "Improvement 3", "Improvement 4"],
+  "keywords": ["Missing keyword 1", "Keyword 2", "Keyword 3", "Keyword 4", "Keyword 5", "Keyword 6", "Keyword 7", "Keyword 8", "Keyword 9", "Keyword 10"],
+  "job_match_analysis": "Brief honest assessment of fit for ${jobTitle}"
 }`
     }
 
-    console.log("[RM] analyzeResume: Calling AI with tier:", tier)
+    console.log("[RM] analyzeResume: Calling AI with tier:", tier, "model:", model)
     const result = await generateText({
-      model: "openai/gpt-4o-mini",
+      model,
       prompt,
-      temperature: 0.2,
+      temperature: 0.15,
     })
 
     console.log("[RM] analyzeResume: AI response received, length:", result.text.length)
@@ -369,6 +394,8 @@ Provide 4 scores (0-100) and brief feedback:
           job_match_analysis: analysis.job_match_analysis || "",
           strengths: analysis.strengths || [],
           improvements: analysis.improvements || [],
+          quick_wins: analysis.quick_wins || [],
+          red_flags: analysis.red_flags || [],
         },
       })
       .select()

@@ -54,8 +54,8 @@ export default async function HomePage() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center px-4">
-            <Button size="lg" className="min-w-[180px] sm:min-w-[200px] w-full sm:w-auto" disabled>
-              Coming Soon
+            <Button size="lg" className="min-w-[180px] sm:min-w-[200px] w-full sm:w-auto" asChild>
+              <Link href="/dashboard/creator">Build My Resume</Link>
             </Button>
             <Button size="lg" variant="outline" className="min-w-[180px] sm:min-w-[200px] bg-transparent w-full sm:w-auto" asChild>
               <Link href="/auth/signup">Start Analyzing Resumes</Link>

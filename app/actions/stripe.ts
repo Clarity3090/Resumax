@@ -1,6 +1,6 @@
 "use server"
 
-import { stripe } from "@/lib/stripe"
+import { stripe, STRIPE_ENABLED } from "@/lib/stripe"
 import { PRODUCTS } from "@/lib/products"
 import { createClient } from "@/lib/supabase/server"
 import { headers } from "next/headers"
@@ -8,6 +8,10 @@ import { headers } from "next/headers"
 export async function startCheckoutSession(productId: string) {
   try {
     console.log("[RM] Starting checkout session for product:", productId)
+
+    if (!STRIPE_ENABLED) {
+      throw new Error("Stripe is not configured. Please add STRIPE_SECRET_KEY and NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY to your environment variables.")
+    }
 
     const product = PRODUCTS.find((p) => p.id === productId)
 

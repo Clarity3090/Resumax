@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import { DashboardHeader } from "@/components/dashboard/dashboard-header"
 import { UpgradePricing } from "@/components/dashboard/upgrade-pricing"
+import { STRIPE_ENABLED } from "@/lib/stripe"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 
@@ -40,7 +41,7 @@ export default async function UpgradePage() {
                 <h1 className="text-3xl font-bold tracking-tight text-foreground">Upgrade Your Plan</h1>
                 <p className="mt-2 text-muted-foreground">Get more credits and advanced features</p>
               </div>
-              <UpgradePricing currentTier={profile?.subscription_tier ?? "free"} />
+              <UpgradePricing currentTier={profile?.subscription_tier ?? "free"} stripeEnabled={STRIPE_ENABLED} />
             </>
           )}
         </div>
