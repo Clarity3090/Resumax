@@ -192,6 +192,17 @@ async function generateResumePDF(resume: any) {
   doc.line(margin, y, pageWidth - margin, y)
   y += 20
 
+  // Personal info additions (website, github)
+  if (personalInfo.website || personalInfo.github) {
+    doc.setFontSize(10)
+    doc.setFont("helvetica", "normal")
+    const extraContact = []
+    if (personalInfo.website) extraContact.push(personalInfo.website)
+    if (personalInfo.github) extraContact.push(personalInfo.github)
+    doc.text(extraContact.join(" • "), pageWidth / 2, y, { align: "center" })
+    y += 20
+  }
+
   // Sections
   for (const section of sections) {
     if (y > pageHeight - 100) {
@@ -200,16 +211,26 @@ async function generateResumePDF(resume: any) {
     }
 
     // Section Title
-    doc.setFontSize(14)
-    doc.setFont("helvetica", "bold")
-    doc.text(section.title, margin, y)
-    y += 5
-    doc.setLineWidth(0.5)
-    doc.line(margin, y, pageWidth - margin, y)
-    y += 15
-
     doc.setFontSize(11)
+    doc.setFont("helvetica", "bold")
+    const titleText = section.title.toUpperCase()
+    doc.text(titleText, margin, y)
+    y += 4
+    doc.setLineWidth(0.75)
+    doc.line(margin, y, pageWidth - margin, y)
+    y += 12
+
+    doc.setFontSize(10.5)
     doc.setFont("helvetica", "normal")
+
+    // Professional Summary
+    if (section.type === "summary" && section.content?.text) {
+      doc.setFontSize(10.5)
+      doc.setFont("helvetica", "normal")
+      const summaryLines = doc.splitTextToSize(section.content.text, maxWidth)
+      doc.text(summaryLines, margin, y)
+      y += summaryLines.length * 13 + 8
+    }
 
     // Experience items
     if (section.type === "experience" && section.items) {
@@ -222,15 +243,16 @@ async function generateResumePDF(resume: any) {
         doc.setFont("helvetica", "bold")
         doc.text(item.title || "Job Title", margin, y)
         
-        const dateText = `${item.startDate || ""} - ${item.endDate || ""}`.trim()
-        if (dateText.length > 2) {
+        const dateText = [item.startDate, item.endDate].filter(Boolean).join(" – ")
+        if (dateText) {
           doc.text(dateText, pageWidth - margin, y, { align: "right" })
         }
-        y += 14
+        y += 13
 
         doc.setFont("helvetica", "italic")
-        doc.text(item.company || "", margin, y)
-        y += 16
+        const companyLine = [item.company, item.location].filter(Boolean).join(" | ")
+        doc.text(companyLine, margin, y)
+        y += 14
 
         doc.setFont("helvetica", "normal")
         if (item.description) {

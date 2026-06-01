@@ -1,6 +1,6 @@
 "use client"
 
-import { TrendingUp, AlertCircle, Tag, Lightbulb, LinkedinIcon, Mail, Download, Wand2, Briefcase } from 'lucide-react'
+import { TrendingUp, AlertCircle, Tag, Lightbulb, LinkedinIcon, Mail, Download, Wand2, Briefcase, Zap, ShieldAlert } from 'lucide-react'
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
@@ -320,6 +320,46 @@ export function ResumeAnalysisView({ resume }: ResumeAnalysisViewProps) {
             ))}
           </div>
         </div>
+
+        {/* Quick Wins */}
+        {suggestions.quick_wins?.length > 0 && (
+          <div className="rounded-lg border border-green-200 bg-green-50 dark:bg-green-950/20 dark:border-green-900 p-6 shadow-sm">
+            <div className="flex items-center gap-2">
+              <Zap className="h-5 w-5 text-green-600" />
+              <h3 className="text-lg font-semibold text-card-foreground">Quick Wins</h3>
+              <span className="rounded-full bg-green-100 dark:bg-green-900 px-2 py-0.5 text-xs font-semibold text-green-700 dark:text-green-300">Easy Fixes</span>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">Do these today — each takes under 5 minutes</p>
+            <ul className="mt-4 space-y-2">
+              {suggestions.quick_wins.map((win: string, i: number) => (
+                <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-green-500" />
+                  <span>{win}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Red Flags - Premium only */}
+        {tier === "premium" && suggestions.red_flags?.length > 0 && (
+          <div className="rounded-lg border border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900 p-6 shadow-sm">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="h-5 w-5 text-red-600" />
+              <h3 className="text-lg font-semibold text-card-foreground">Red Flags</h3>
+              <span className="rounded-full bg-purple-600/10 px-2 py-0.5 text-xs font-semibold text-purple-600">PREMIUM</span>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">These items could raise concerns with recruiters</p>
+            <ul className="mt-4 space-y-2">
+              {suggestions.red_flags.map((flag: string, i: number) => (
+                <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground">
+                  <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-red-500" />
+                  <span>{flag}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {/* PRO: Industry Tips */}
         {(tier === "pro" || tier === "premium") && suggestions.industry_tips?.length > 0 && (
