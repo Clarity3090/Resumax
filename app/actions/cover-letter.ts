@@ -1,7 +1,29 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
-import { generateText } from "ai"
+
+async function groqGenerateText(prompt: string, temperature = 0.3, model = "llama-3.3-70b-versatile"): Promise<string> {
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model,
+      temperature,
+      messages: [{ role: "user", content: prompt }],
+    }),
+  })
+
+  if (!response.ok) {
+    const err = await response.text()
+    throw new Error(`Groq API error: ${response.status} – ${err}`)
+  }
+
+  const data = await response.json()
+  return data.choices?.[0]?.message?.content ?? ""
+}
 
 export async function analyzeCoverLetter(userId: string, coverLetterText: string, jobTitle?: string) {
   try {
@@ -41,11 +63,7 @@ Provide a comprehensive analysis with:
 
 Format as JSON with keys: score, strengths (array), weaknesses (array), tone, jobMatchScore, improvements (array)`
 
-    const { text } = await generateText({
-      model: "openai/gpt-4o-mini",
-      prompt,
-      temperature: 0.3,
-    })
+    const text = await groqGenerateText(prompt, 0.3)
 
     console.log("[RM] AI analysis complete")
 
@@ -53,7 +71,6 @@ Format as JSON with keys: score, strengths (array), weaknesses (array), tone, jo
     try {
       analysis = JSON.parse(text)
     } catch {
-      // If JSON parsing fails, create a structured response
       analysis = {
         score: 75,
         strengths: ["Cover letter submitted for review"],
@@ -111,11 +128,7 @@ IMPORTANT INSTRUCTIONS:
 
 Provide ONLY the rewritten cover letter text, properly formatted with paragraphs.`
 
-    const { text } = await generateText({
-      model: "openai/gpt-4o-mini",
-      prompt,
-      temperature: 0.4,
-    })
+    const text = await groqGenerateText(prompt, 0.4)
 
     console.log("[RM] AI fix complete")
 
