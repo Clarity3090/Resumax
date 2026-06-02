@@ -1,25 +1,42 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
-import { generateText } from "ai"
 import { put } from "@vercel/blob"
 import { Buffer } from "buffer"
+
+async function groqGenerateText(prompt: string, temperature = 0.15, model = "llama-3.3-70b-versatile"): Promise<string> {
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model,
+      temperature,
+      messages: [{ role: "user", content: prompt }],
+    }),
+  })
+
+  if (!response.ok) {
+    const err = await response.text()
+    throw new Error(`Groq API error: ${response.status} – ${err}`)
+  }
+
+  const data = await response.json()
+  return data.choices?.[0]?.message?.content ?? ""
+}
 
 async function extractPdfText(file: File): Promise<string> {
   try {
     console.log("[RM] Starting PDF text extraction with pdf2json")
-    console.log("[RM] File details:", {
-      name: file.name,
-      size: file.size,
-      type: file.type,
-    })
+    console.log("[RM] File details:", { name: file.name, size: file.size, type: file.type })
 
     const arrayBuffer = await file.arrayBuffer()
     const buffer = Buffer.from(arrayBuffer)
 
     console.log("[RM] Buffer created, size:", buffer.length)
 
-    // Check if it's a valid PDF
     const pdfHeader = buffer.slice(0, 5).toString("ascii")
     console.log("[RM] PDF header:", pdfHeader)
 
@@ -27,7 +44,6 @@ async function extractPdfText(file: File): Promise<string> {
       throw new Error("File is not a valid PDF - missing PDF header")
     }
 
-    // Use pdf2json for reliable text extraction
     const PDFParser = require("pdf2json")
     const pdfParser = new PDFParser()
 
@@ -54,7 +70,6 @@ async function extractPdfText(file: File): Promise<string> {
                   if (text.R && text.R.length > 0) {
                     text.R.forEach((textRun: any) => {
                       if (textRun.T) {
-                        // Decode URI component to get readable text
                         const decodedText = decodeURIComponent(textRun.T)
                         extractedText += decodedText + " "
                       }
@@ -66,7 +81,6 @@ async function extractPdfText(file: File): Promise<string> {
             })
           }
 
-          // Clean up the text
           extractedText = extractedText
             .replace(/\s+/g, " ")
             .replace(/\n\s*\n/g, "\n")
@@ -87,7 +101,6 @@ async function extractPdfText(file: File): Promise<string> {
         }
       })
 
-      // Parse the buffer directly
       console.log("[RM] Starting PDF parse")
       pdfParser.parseBuffer(buffer)
     })
@@ -137,9 +150,7 @@ export async function analyzeResume(formData: FormData) {
     console.log("[RM] analyzeResume: User tier:", tier)
 
     console.log("[RM] analyzeResume: Uploading to Blob storage")
-    const blob = await put(`resumes/${userId}/${Date.now()}-${file.name}`, file, {
-      access: "public",
-    })
+    const blob = await put(`resumes/${userId}/${Date.now()}-${file.name}`, file, { access: "public" })
     const fileUrl = blob.url
     console.log("[RM] analyzeResume: File uploaded to:", fileUrl)
 
@@ -194,8 +205,9 @@ export async function analyzeResume(formData: FormData) {
 
     console.log("[RM] analyzeResume: Text validation passed, proceeding with AI analysis")
 
-    // Choose model and context window based on tier
-    const model = tier === "premium" ? "openai/gpt-4o" : "openai/gpt-4o-mini"
+    // Premium tier uses a larger model; pro/free use the standard versatile model
+    const model =
+      tier === "premium" ? "llama-3.3-70b-versatile" : "llama-3.1-8b-instant"
     const maxTextLength = tier === "premium" ? 12000 : tier === "pro" ? 9000 : 7000
     const resumeText = text.slice(0, maxTextLength)
 
@@ -298,19 +310,15 @@ Return ONLY valid JSON:
 }`
     }
 
-    console.log("[RM] analyzeResume: Calling AI with tier:", tier, "model:", model)
-    const result = await generateText({
-      model,
-      prompt,
-      temperature: 0.15,
-    })
+    console.log("[RM] analyzeResume: Calling Groq with tier:", tier, "model:", model)
+    const aiText = await groqGenerateText(prompt, 0.15, model)
 
-    console.log("[RM] analyzeResume: AI response received, length:", result.text.length)
-    console.log("[RM] analyzeResume: AI response:", result.text.slice(0, 500))
+    console.log("[RM] analyzeResume: AI response received, length:", aiText.length)
+    console.log("[RM] analyzeResume: AI response:", aiText.slice(0, 500))
 
     let analysis: any
     try {
-      const cleanResponse = result.text
+      const cleanResponse = aiText
         .replace(/```json\s*/g, "")
         .replace(/```\s*/g, "")
         .trim()
@@ -358,7 +366,7 @@ Return ONLY valid JSON:
 
     const analysisData = {
       ...analysis,
-      tier: tier,
+      tier,
       target_job: jobTitle,
       years_experience: yearsExperience,
     }
