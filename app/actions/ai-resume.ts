@@ -1,7 +1,6 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
-import { generateText } from "ai"
 
 export interface AISuggestion {
   type: "bullet" | "summary" | "skills" | "ats" | "rewrite"
@@ -9,6 +8,29 @@ export interface AISuggestion {
   original?: string
   suggestion: string
   reason: string
+}
+
+async function groqGenerateText(prompt: string, temperature = 0.3, model = "llama-3.3-70b-versatile"): Promise<string> {
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model,
+      temperature,
+      messages: [{ role: "user", content: prompt }],
+    }),
+  })
+
+  if (!response.ok) {
+    const err = await response.text()
+    throw new Error(`Groq API error: ${response.status} – ${err}`)
+  }
+
+  const data = await response.json()
+  return data.choices?.[0]?.message?.content ?? ""
 }
 
 export async function getAIBulletSuggestions(
@@ -40,13 +62,9 @@ Rules:
 Return ONLY a JSON array of 5 bullet point strings. No markdown, no explanation.
 Example: ["Led cross-functional team of 8 engineers to deliver $2M product on time", "Reduced API latency by 40% through Redis caching implementation"]`
 
-    const result = await generateText({
-      model: "openai/gpt-4o-mini",
-      prompt,
-      temperature: 0.7,
-    })
+    const text = await groqGenerateText(prompt, 0.7)
 
-    const clean = result.text.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim()
+    const clean = text.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim()
     const match = clean.match(/\[[\s\S]*\]/)
     if (match) {
       const bullets = JSON.parse(match[0])
@@ -85,13 +103,9 @@ Return ONLY valid JSON with this structure:
 
 Focus on ATS-critical keywords that hiring managers search for.`
 
-    const result = await generateText({
-      model: "openai/gpt-4o-mini",
-      prompt,
-      temperature: 0.3,
-    })
+    const text = await groqGenerateText(prompt, 0.3)
 
-    const clean = result.text.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim()
+    const clean = text.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim()
     const match = clean.match(/\{[\s\S]*\}/)
     if (match) {
       const data = JSON.parse(match[0])
@@ -124,14 +138,16 @@ export async function getAISummary(
 
     if (!user) return { summary: "", error: "Unauthorized" }
 
-    // Extract key info for context
     const experienceSection = sections.find((s) => s.type === "experience")
     const skillsSection = sections.find((s) => s.type === "skills")
     const educationSection = sections.find((s) => s.type === "education")
 
-    const expItems = experienceSection?.items?.slice(0, 3).map((i: any) => `${i.title} at ${i.company}`).join(", ") || ""
+    const expItems =
+      experienceSection?.items?.slice(0, 3).map((i: any) => `${i.title} at ${i.company}`).join(", ") || ""
     const skills = skillsSection?.content?.skills || ""
-    const edu = educationSection?.items?.[0] ? `${educationSection.items[0].degree} in ${educationSection.items[0].major}` : ""
+    const edu = educationSection?.items?.[0]
+      ? `${educationSection.items[0].degree} in ${educationSection.items[0].major}`
+      : ""
 
     const prompt = `Write a compelling 3-sentence professional summary for a resume.
 
@@ -150,13 +166,9 @@ Requirements:
 - Do NOT use first person (no "I", "my", "me")
 - Return ONLY the summary text, no quotes or formatting`
 
-    const result = await generateText({
-      model: "openai/gpt-4o-mini",
-      prompt,
-      temperature: 0.5,
-    })
+    const text = await groqGenerateText(prompt, 0.5)
 
-    return { summary: result.text.trim() }
+    return { summary: text.trim() }
   } catch (error: any) {
     return { summary: "", error: error.message }
   }
@@ -181,7 +193,6 @@ export async function getResumeATSScore(
 
     if (!user) return { score: 0, issues: [], strengths: [], missingKeywords: [], error: "Unauthorized" }
 
-    // Build resume text representation
     const resumeText = buildResumeText(personalInfo, sections)
 
     const prompt = `You are an ATS (Applicant Tracking System) expert. Analyze this resume for ATS compatibility.
@@ -207,13 +218,9 @@ Score criteria:
 - 50-69: Significant improvements needed
 - Below 50: Major ATS issues`
 
-    const result = await generateText({
-      model: "openai/gpt-4o-mini",
-      prompt,
-      temperature: 0.1,
-    })
+    const text = await groqGenerateText(prompt, 0.1)
 
-    const clean = result.text.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim()
+    const clean = text.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim()
     const match = clean.match(/\{[\s\S]*\}/)
     if (match) {
       const data = JSON.parse(match[0])
@@ -256,13 +263,9 @@ Rules:
 
 Return ONLY the rewritten bullet point, no explanation or quotes.`
 
-    const result = await generateText({
-      model: "openai/gpt-4o-mini",
-      prompt,
-      temperature: 0.6,
-    })
+    const text = await groqGenerateText(prompt, 0.6)
 
-    return { rewritten: result.text.trim() }
+    return { rewritten: text.trim() }
   } catch (error: any) {
     return { rewritten: "", error: error.message }
   }
