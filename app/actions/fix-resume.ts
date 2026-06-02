@@ -1,12 +1,34 @@
 "use server"
 
 import { createClient } from "@/lib/supabase/server"
-import { generateText } from "ai"
 import { PDFParser } from "pdf2json"
 import { Buffer } from "buffer"
 import { TextDecoder } from "util"
 import { put } from "@vercel/blob"
 import { jsPDF } from "jspdf"
+
+async function groqGenerateText(prompt: string, temperature = 0.3, model = "llama-3.3-70b-versatile"): Promise<string> {
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+    },
+    body: JSON.stringify({
+      model,
+      temperature,
+      messages: [{ role: "user", content: prompt }],
+    }),
+  })
+
+  if (!response.ok) {
+    const err = await response.text()
+    throw new Error(`Groq API error: ${response.status} – ${err}`)
+  }
+
+  const data = await response.json()
+  return data.choices?.[0]?.message?.content ?? ""
+}
 
 export async function fixResume(resumeId: string, userId: string) {
   try {
@@ -148,13 +170,7 @@ CRITICAL RULES:
 
 Return ONLY the formatted resume text. NO explanations, NO markdown, just the clean resume matching the format above.`
 
-    const result = await generateText({
-      model: "openai/gpt-4o-mini",
-      prompt,
-      temperature: 0.3,
-    })
-
-    const fixedContent = result.text.trim()
+    const fixedContent = (await groqGenerateText(prompt, 0.3)).trim()
 
     const pdfBlob = await generatePDF(fixedContent, resume.file_name)
 
@@ -242,11 +258,11 @@ async function generatePDF(content: string, originalFileName: string) {
   const blob = new Blob([pdfBuffer], { type: "application/pdf" })
 
   const fileName = originalFileName.replace(/\.[^/.]+$/, "") + "-optimized.pdf"
-  
+
   const uploadedBlob = await put(fileName, blob, {
     access: "public",
     contentType: "application/pdf",
-    addRandomSuffix: true, // Prevents caching issues on mobile
+    addRandomSuffix: true,
   })
 
   return uploadedBlob
